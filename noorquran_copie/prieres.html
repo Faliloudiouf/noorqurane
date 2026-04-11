@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){var v='13';if(localStorage.getItem('nq_v')!==v){if('caches'in window)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})});if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(w){w.unregister()})});localStorage.setItem('nq_v',v);setTimeout(function(){location.reload(true)},300);return}}()</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="NoorQuran — Horaires des prières avec rappels et notifications.">
+  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoorQuran">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="/noorquran_blue_icon_192.png">
+  <link rel="icon" href="noorquran_blue_icon_192.png">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+  <title>NoorQuran — Horaires des Prières</title>
+
+  <link rel="preload" href="fonts/amiri-quran-uthmani.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="css/noor.css?v=13">
+  <script>if('fonts'in document){const f=new FontFace('Amiri Quran',"url('fonts/amiri-quran-uthmani.woff2') format('woff2'),url('fonts/amiri-quran.ttf') format('truetype')",{unicodeRange:'U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC',display:'swap'});f.load().then(ff=>document.fonts.add(ff)).catch(()=>{});}</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ── Date & lieu ────────────────────────────────────────── */
+    .prayer-header {
+      text-align: center;
+      padding: 1.5rem 1rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .prayer-date {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+    .prayer-hijri {
+      font-size: 0.82rem;
+      color: var(--primary-400);
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      direction: rtl;
+      margin-bottom: 0.5rem;
+    }
+    .prayer-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-hover);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 0.3rem 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .prayer-location:hover { border-color: var(--primary-500); color: var(--primary-400); }
+    .prayer-location svg { width: 13px; height: 13px; }
+
+    /* ── Prochain salat — bannière ───────────────────────────── */
+    .next-prayer-banner {
+      background: linear-gradient(135deg, var(--primary-700), var(--primary-900));
+      border: 1px solid var(--primary-500);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .next-prayer-label {
+      font-size: 0.72rem;
+      color: var(--primary-300);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+    }
+    .next-prayer-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: white;
+    }
+    .next-prayer-time {
+      font-size: 0.88rem;
+      color: var(--primary-200);
+      margin-top: 0.15rem;
+    }
+    .next-prayer-countdown {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .countdown-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: white;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .countdown-label {
+      font-size: 0.68rem;
+      color: var(--primary-300);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Grille des prières ──────────────────────────────────── */
+    .prayers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-3);
+      margin-bottom: 1.5rem;
+    }
+    @media (min-width: 500px) {
+      .prayers-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .prayer-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .prayer-card.active {
+      border-color: var(--primary-500);
+      background: rgba(44, 164, 171, 0.08);
+    }
+    .prayer-card.active::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-500), var(--primary-300));
+    }
+    .prayer-card.passed { opacity: 0.5; }
+    .prayer-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg-hover);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 0.5rem;
+      font-size: 1rem;
+    }
+    .prayer-card.active .prayer-icon {
+      background: var(--primary-700);
+    }
+    .prayer-card-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.15rem;
+    }
+    .prayer-card.active .prayer-card-name { color: var(--primary-300); }
+    .prayer-card-arabic {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+      direction: rtl;
+      margin-bottom: 0.4rem;
+    }
+    .prayer-card-time {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .prayer-card.active .prayer-card-time { color: var(--primary-300); }
+
+    /* ── Notifications & paramètres ─────────────────────────── */
+    .prayer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-bottom: 1.5rem;
+    }
+    .notif-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      width: 100%;
+      padding: 0.85rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .notif-btn:hover { border-color: var(--primary-500); background: rgba(44,164,171,0.08); }
+    .notif-btn.enabled {
+      background: rgba(44,164,171,0.12);
+      border-color: var(--primary-500);
+      color: var(--primary-300);
+    }
+    .notif-btn svg { width: 16px; height: 16px; }
+
+    /* ── Changer de ville ────────────────────────────────────── */
+    .location-panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .location-panel h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .location-panel h3 svg { width: 14px; height: 14px; color: var(--primary-400); }
+    .location-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .location-input {
+      flex: 1;
+      background: var(--bg-hover);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+    }
+    .location-input:focus { border-color: var(--primary-500); }
+    .location-input::placeholder { color: var(--text-muted); }
+    .location-btn {
+      padding: 0.55rem 1rem;
+      background: var(--primary-600);
+      border: none;
+      border-radius: var(--radius-md);
+      color: white;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .location-btn:hover { background: var(--primary-500); }
+    .location-geo-btn {
+      padding: 0.55rem 0.75rem;
+      background: var(--bg-hover);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: var(--transition);
+    }
+    .location-geo-btn:hover { border-color: var(--primary-500); color: var(--primary-400); }
+    .location-geo-btn svg { width: 14px; height: 14px; }
+
+    /* ── Method selector ──────────────────────────────────────── */
+    .method-select {
+      width: 100%;
+      margin-top: 0.75rem;
+      background: var(--bg-hover);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      outline: none;
+      font-family: inherit;
+    }
+    .method-select:focus { border-color: var(--primary-500); }
+
+    /* ── Loading / erreur ─────────────────────────────────────── */
+    .prayers-loading {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+    .prayers-error {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.82rem;
+      color: #f87171;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <a href="index.html" class="navbar-logo">
+      <img src="logo.png" alt="NoorQuran">
+      <span>NoorQuran</span>
+    </a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="navbar-links" id="navbarLinks">
+      <a href="index.html">Accueil</a>
+      <a href="sourates.html">Sourates</a>
+      <a href="dhikr.html">Dhikr</a>
+      <a href="lire-sourate.html">Lire</a>
+      <a href="lecture.html">Écoute</a>
+      <a href="prieres.html" class="active">Prières</a>
+    </div>
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Changer le thème">
+        <i data-lucide="moon"></i>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <div class="page-container">
+
+      <div class="surah-header">
+        <h1 class="surah-title">Horaires des Prières</h1>
+        <p class="surah-info">Heure locale · Calcul automatique</p>
+      </div>
+
+      <!-- Contenu dynamique -->
+      <div id="prayerContent">
+        <div class="prayers-loading">
+          <div class="spinner"></div>
+          Détection de votre position...
+        </div>
+      </div>
+
+      <!-- Paramètres localisation -->
+      <div class="location-panel">
+        <h3><i data-lucide="map-pin"></i> Localisation</h3>
+        <div class="location-form">
+          <input class="location-input" id="cityInput" type="text" placeholder="Ex: Dakar, Paris, Londres…" autocomplete="off">
+          <button class="location-btn" onclick="searchByCity()">Chercher</button>
+          <button class="location-geo-btn" onclick="useGeolocation()" title="Utiliser ma position GPS">
+            <i data-lucide="navigation"></i>
+          </button>
+        </div>
+        <select class="method-select" id="methodSelect" onchange="reloadPrayers()">
+          <option value="2">Ligue Mondiale Musulmane (standard)</option>
+          <option value="1">Autorité Islamique Égyptienne</option>
+          <option value="3">ISNA — Amérique du Nord</option>
+          <option value="4">Umm Al-Qura — Arabie Saoudite</option>
+          <option value="5">Assemblée Islamique du Pakistan</option>
+          <option value="21">Dar ul-Uloom Bury (UK)</option>
+        </select>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>© 2026 Falilou Diouf · NoorQuran</footer>
+
+  <script>
+  (function() {
+    const PRAYERS = [
+      { key: 'Fajr',    fr: 'Fajr',    ar: 'الفجر',   icon: '🌙', notif: true },
+      { key: 'Sunrise', fr: 'Chourouk', ar: 'الشروق',  icon: '🌅', notif: false },
+      { key: 'Dhuhr',   fr: 'Dhuhr',   ar: 'الظهر',   icon: '☀️', notif: true },
+      { key: 'Asr',     fr: 'Asr',     ar: 'العصر',   icon: '🌤', notif: true },
+      { key: 'Maghrib', fr: 'Maghrib',  ar: 'المغرب',  icon: '🌆', notif: true },
+      { key: 'Isha',    fr: 'Isha',    ar: 'العشاء',  icon: '🌃', notif: true }
+    ];
+
+    const LS_LOCATION = 'nq_prayer_location';
+    const LS_METHOD   = 'nq_prayer_method';
+
+    let notifTimers = [];
+    let countdownInterval = null;
+    let midnightTimer = null;
+    let currentTimings = null;   // { Fajr: Date, Sunrise: Date, ... } — vrais objets Date
+    let currentLoc = null;
+
+    // ── Helpers ───────────────────────────────────────────────
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    /** Convertit "HH:MM" (heure locale du jour) en Date précis */
+    function parseTimingToDate(str) {
+      const clean = (str || '').replace(/\s.*/, '').trim();
+      const [h, m] = clean.split(':').map(Number);
+      if (isNaN(h) || isNaN(m)) return null;
+      const d = new Date();
+      d.setHours(h, m, 0, 0);
+      return d;
+    }
+
+    /** Convertit tous les timings en objets Date */
+    function buildTimingMap(rawTimings) {
+      const map = {};
+      for (const [k, v] of Object.entries(rawTimings)) {
+        map[k] = parseTimingToDate(v);
+      }
+      return map;
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return '00:00:00';
+      const s = Math.floor(ms / 1000);
+      return `${pad(Math.floor(s/3600))}:${pad(Math.floor((s%3600)/60))}:${pad(s%60)}`;
+    }
+
+    function formatTime(date) {
+      if (!date) return '--:--';
+      return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function getMethod() {
+      const saved = localStorage.getItem(LS_METHOD);
+      const sel = document.getElementById('methodSelect');
+      if (saved && sel) { sel.value = saved; return saved; }
+      return sel ? sel.value : '2';
+    }
+
+    // ── Reverse geocoding (Nominatim OpenStreetMap) ───────────
+    async function reverseGeocode(lat, lon) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&zoom=10&accept-language=fr`;
+        const res = await fetch(url, { headers: { 'Accept-Language': 'fr' } });
+        const data = await res.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.village || addr.county || '';
+        const country = addr.country || '';
+        return { city, country };
+      } catch { return { city: '', country: '' }; }
+    }
+
+    // ── API aladhan.com — timings par coordonnées exactes ─────
+    async function fetchTimingsByCoords(lat, lon, method) {
+      // timestamp = minuit local pour garantir date correcte selon fuseau
+      const now = new Date();
+      const ts = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0).getTime() / 1000);
+      const url = `https://api.aladhan.com/v1/timings/${ts}?latitude=${lat}&longitude=${lon}&method=${method}&school=0&tune=0,0,0,0,0,0,0,0,0`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Erreur API (coords)');
+      return (await res.json()).data;
+    }
+
+    async function fetchTimingsByCity(city, country, method) {
+      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country||'')}&method=${method}&school=0`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Ville introuvable : "${city}"`);
+      const json = await res.json();
+      if (json.code !== 200) throw new Error(json.data || 'Erreur API');
+      return json.data;
+    }
+
+    // ── Load ──────────────────────────────────────────────────
+    async function loadPrayers(locData) {
+      showLoading(locData.type === 'geo' ? 'Calcul GPS en cours…' : 'Chargement des horaires…');
+      currentLoc = locData;
+      const method = getMethod();
+      localStorage.setItem(LS_METHOD, method);
+
+      try {
+        let data, geoLabel = '';
+
+        if (locData.type === 'coords' || locData.type === 'geo') {
+          data = await fetchTimingsByCoords(locData.lat, locData.lon, method);
+          // Reverse geocode pour afficher la ville
+          if (!locData.city) {
+            const geo = await reverseGeocode(locData.lat, locData.lon);
+            locData.city = geo.city;
+            locData.country = geo.country;
+          }
+          geoLabel = locData.city
+            ? `${locData.city}${locData.country ? ', ' + locData.country : ''}`
+            : `${parseFloat(locData.lat).toFixed(4)}°, ${parseFloat(locData.lon).toFixed(4)}°`;
+        } else {
+          data = await fetchTimingsByCity(locData.city, locData.country || '', method);
+          geoLabel = `${locData.city}${locData.country ? ', ' + locData.country : ''}`;
+        }
+
+        locData._label = geoLabel;
+        currentTimings = buildTimingMap(data.timings);
+        localStorage.setItem(LS_LOCATION, JSON.stringify(locData));
+        renderPrayers(data, locData);
+        scheduleAutoRefreshAtMidnight();
+      } catch (e) {
+        showError(e.message || 'Impossible de charger les horaires.');
+      }
+    }
+
+    // ── Render ────────────────────────────────────────────────
+    function renderPrayers(data, locData) {
+      const now = new Date();
+      const timings = currentTimings;
+
+      // Prochain salat (parmi les 5 salats + Chourouk exclu des notifs)
+      let nextP = null, nextDate = null;
+      for (const p of PRAYERS) {
+        if (p.key === 'Sunrise') continue;
+        const t = timings[p.key];
+        if (t && t > now) { nextP = p; nextDate = t; break; }
+      }
+      if (!nextP) {
+        // Après Isha → Fajr demain
+        nextP = PRAYERS[0];
+        nextDate = new Date(timings['Fajr']);
+        nextDate.setDate(nextDate.getDate() + 1);
+      }
+
+      const label = locData._label || locData.city || '—';
+      const date = data.date;
+      const hijri = date?.hijri;
+      const greg = date?.gregorian;
+
+      // Calendrier précis
+      const dateStr = greg
+        ? `${greg.day} ${greg.month.en} ${greg.year}`
+        : now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+      const hijriStr = hijri
+        ? `${hijri.day} ${hijri.month.ar} ${hijri.year} هـ`
+        : '';
+
+      const html = `
+        <div class="prayer-header">
+          <div class="prayer-date">${dateStr}</div>
+          ${hijriStr ? `<div class="prayer-hijri">${hijriStr}</div>` : ''}
+          <span class="prayer-location" onclick="document.getElementById('cityInput').focus()" title="Changer de ville">
+            <i data-lucide="map-pin"></i> ${label}
+          </span>
+        </div>
+
+        <div class="next-prayer-banner">
+          <div>
+            <div class="next-prayer-label">Prochain salat</div>
+            <div class="next-prayer-name">${nextP.fr} <span style="font-size:0.82em;font-weight:400;opacity:0.75;">${nextP.ar}</span></div>
+            <div class="next-prayer-time">${formatTime(nextDate)}</div>
+          </div>
+          <div class="next-prayer-countdown">
+            <div class="countdown-value" id="countdownEl">--:--:--</div>
+            <div class="countdown-label">restant</div>
+          </div>
+        </div>
+
+        <div class="prayers-grid">
+          ${PRAYERS.map(p => {
+            const t = timings[p.key];
+            const isPassed = t && t < now;
+            const isNext = p.key === nextP.key;
+            return `
+              <div class="prayer-card${isNext ? ' active' : isPassed ? ' passed' : ''}">
+                <div class="prayer-icon">${p.icon}</div>
+                <div class="prayer-card-name">${p.fr}</div>
+                <div class="prayer-card-arabic">${p.ar}</div>
+                <div class="prayer-card-time">${formatTime(t)}</div>
+              </div>`;
+          }).join('')}
+        </div>
+
+        <div class="prayer-actions">
+          <button class="notif-btn" id="notifBtn" onclick="toggleNotifications()">
+            <i data-lucide="bell"></i>
+            <span id="notifBtnText">Activer les rappels</span>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('prayerContent').innerHTML = html;
+      lucide.createIcons();
+      startCountdown(nextDate);
+      updateNotifButton();
+      if (Notification?.permission === 'granted' && localStorage.getItem('nq_notif_enabled') === '1') {
+        scheduleNotifications();
+      }
+    }
+
+    // ── Countdown en temps réel ────────────────────────────────
+    function startCountdown(targetDate) {
+      clearInterval(countdownInterval);
+      function tick() {
+        const el = document.getElementById('countdownEl');
+        if (!el) { clearInterval(countdownInterval); return; }
+        const diff = targetDate - new Date();
+        el.textContent = formatCountdown(diff);
+        if (diff <= 0) {
+          clearInterval(countdownInterval);
+          setTimeout(() => loadPrayers(currentLoc), 1500);
+        }
+      }
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    // ── Auto-refresh à minuit (horaires du jour suivant) ───────
+    function scheduleAutoRefreshAtMidnight() {
+      clearTimeout(midnightTimer);
+      const now = new Date();
+      const msToMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
+      midnightTimer = setTimeout(() => {
+        if (currentLoc) loadPrayers(currentLoc);
+      }, msToMidnight + 5000); // +5s pour être sûr
+    }
+
+    // ── Notifications précises ────────────────────────────────
+    function updateNotifButton() {
+      const btn = document.getElementById('notifBtn');
+      const txt = document.getElementById('notifBtnText');
+      if (!btn || !txt) return;
+      const perm = Notification?.permission;
+      if (perm === 'granted' && localStorage.getItem('nq_notif_enabled') === '1') {
+        btn.classList.add('enabled');
+        txt.textContent = 'Rappels activés ✓';
+      } else {
+        btn.classList.remove('enabled');
+        txt.textContent = perm === 'denied'
+          ? 'Notifications bloquées — autoriser dans les paramètres'
+          : 'Activer les rappels de prière';
+      }
+    }
+
+    window.toggleNotifications = async function() {
+      if (!('Notification' in window)) { alert('Notifications non supportées.'); return; }
+      if (Notification.permission === 'denied') {
+        alert('Notifications bloquées. Veuillez les autoriser dans les paramètres du navigateur.'); return;
+      }
+      if (localStorage.getItem('nq_notif_enabled') === '1') {
+        localStorage.removeItem('nq_notif_enabled');
+        clearNotifTimers();
+        updateNotifButton();
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        localStorage.setItem('nq_notif_enabled', '1');
+        scheduleNotifications();
+        updateNotifButton();
+        new Notification('NoorQuran — Rappels activés 🕌', {
+          body: 'Vous serez notifié(e) à l\'heure de chaque prière et 5 min avant.',
+          icon: 'noorquran_blue_icon_192.png'
+        });
+      }
+    };
+
+    function clearNotifTimers() { notifTimers.forEach(clearTimeout); notifTimers = []; }
+
+    function scheduleNotifications() {
+      if (!currentTimings || Notification?.permission !== 'granted') return;
+      if (localStorage.getItem('nq_notif_enabled') !== '1') return;
+      clearNotifTimers();
+      const now = new Date();
+      PRAYERS.filter(p => p.notif).forEach(p => {
+        const t = currentTimings[p.key];
+        if (!t) return;
+        const diff = t - now;
+        if (diff > 0 && diff < 24 * 3600 * 1000) {
+          // À l'heure exacte
+          notifTimers.push(setTimeout(() => {
+            new Notification(`🕌 ${p.fr} — NoorQuran`, {
+              body: `Il est l'heure de la prière du ${p.fr} (${p.ar}) — ${formatTime(t)}`,
+              icon: 'noorquran_blue_icon_192.png',
+              tag: `nq-prayer-${p.key}`
+            });
+          }, diff));
+          // 10 min avant
+          if (diff > 10 * 60 * 1000) {
+            notifTimers.push(setTimeout(() => {
+              new Notification(`⏰ ${p.fr} dans 10 min`, {
+                body: `La prière du ${p.fr} commencera à ${formatTime(t)}.`,
+                icon: 'noorquran_blue_icon_192.png',
+                tag: `nq-soon-${p.key}`
+              });
+            }, diff - 10 * 60 * 1000));
+          }
+        }
+      });
+    }
+
+    // ── Localisation GPS ──────────────────────────────────────
+    window.useGeolocation = function() {
+      if (!navigator.geolocation) { showError('Géolocalisation non disponible sur ce navigateur.'); return; }
+      showLoading('Détection GPS…');
+      navigator.geolocation.getCurrentPosition(
+        pos => loadPrayers({ type: 'geo', lat: pos.coords.latitude, lon: pos.coords.longitude }),
+        err => {
+          const msgs = { 1: 'Permission GPS refusée.', 2: 'Position GPS introuvable.', 3: 'Délai GPS dépassé.' };
+          showError((msgs[err.code] || 'Erreur GPS.') + ' Entrez votre ville manuellement.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    };
+
+    window.searchByCity = function() {
+      const val = document.getElementById('cityInput').value.trim();
+      if (!val) return;
+      const parts = val.split(',').map(s => s.trim());
+      loadPrayers({ type: 'city', city: parts[0], country: parts[1] || '' });
+    };
+
+    window.reloadPrayers = function() {
+      if (currentLoc) { loadPrayers(currentLoc); return; }
+      const saved = localStorage.getItem(LS_LOCATION);
+      if (saved) { try { loadPrayers(JSON.parse(saved)); } catch {} }
+    };
+
+    document.getElementById('cityInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') window.searchByCity();
+    });
+    document.getElementById('methodSelect').addEventListener('change', function() {
+      localStorage.setItem(LS_METHOD, this.value);
+      window.reloadPrayers();
+    });
+
+    function showLoading(msg) {
+      document.getElementById('prayerContent').innerHTML =
+        `<div class="prayers-loading"><div class="spinner"></div>${msg || 'Chargement…'}</div>`;
+    }
+    function showError(msg) {
+      document.getElementById('prayerContent').innerHTML =
+        `<div class="prayers-error"><i data-lucide="alert-circle" style="width:14px;height:14px;vertical-align:middle;margin-right:6px;"></i>${msg}</div>`;
+      lucide.createIcons();
+    }
+
+    // ── Thème ─────────────────────────────────────────────────
+    const THEME_ICONS = { light: 'sun', dark: 'moon' };
+    let currentTheme = (() => { try { const s = localStorage.getItem('theme'); return s === 'light' || s === 'dark' ? s : 'dark'; } catch { return 'dark'; } })();
+    function setTheme(t) {
+      const root = document.documentElement;
+      t === 'light' ? root.setAttribute('data-theme','light') : root.removeAttribute('data-theme');
+      root.style.colorScheme = t;
+      const cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = t === 'light' ? 'light dark' : 'dark light';
+      try { localStorage.setItem('theme', t); } catch {}
+      currentTheme = t;
+      const i = document.querySelector('#themeBtn i');
+      if (i) { i.setAttribute('data-lucide', THEME_ICONS[t]); lucide.createIcons(); }
+    }
+    window.toggleTheme = () => setTheme(currentTheme === 'light' ? 'dark' : 'light');
+
+    // ── Init ──────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      setTheme(currentTheme);
+      lucide.createIcons();
+
+      const savedMethod = localStorage.getItem(LS_METHOD);
+      if (savedMethod) document.getElementById('methodSelect').value = savedMethod;
+
+      // Hamburger
+      const hamburger = document.getElementById('hamburgerBtn');
+      const navLinks  = document.getElementById('navbarLinks');
+      if (hamburger && navLinks) {
+        hamburger.addEventListener('click', e => {
+          e.stopPropagation();
+          navLinks.classList.toggle('open');
+          const icon = hamburger.querySelector('i');
+          if (icon) { icon.setAttribute('data-lucide', navLinks.classList.contains('open') ? 'x' : 'menu'); lucide.createIcons(); }
+        });
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+          const icon = hamburger.querySelector('i');
+          if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+        }));
+        document.addEventListener('click', e => {
+          if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
+            navLinks.classList.remove('open');
+            const icon = hamburger.querySelector('i');
+            if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+          }
+        });
+      }
+
+      // Séquence de démarrage : cache → GPS → Dakar
+      const saved = localStorage.getItem(LS_LOCATION);
+      if (saved) {
+        try {
+          const loc = JSON.parse(saved);
+          // Recharger les horaires du jour (coords précises si dispo)
+          loadPrayers(loc);
+          return;
+        } catch {}
+      }
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => loadPrayers({ type: 'geo', lat: pos.coords.latitude, lon: pos.coords.longitude }),
+          ()   => loadPrayers({ type: 'city', city: 'Dakar', country: 'Senegal' }),
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 }
+        );
+      } else {
+        loadPrayers({ type: 'city', city: 'Dakar', country: 'Senegal' });
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage({ type: 'SKIP_WAITING' });
+          });
+        });
+      }).catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) { refreshing = true; window.location.reload(); }
+      });
+    }
+  })();
+  </script>
+</body>
+</html>

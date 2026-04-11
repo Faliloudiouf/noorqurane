@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){var v='13';if(localStorage.getItem('nq_v')!==v){if('caches'in window)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})});if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(w){w.unregister()})});localStorage.setItem('nq_v',v);setTimeout(function(){location.reload(true)},300);return}}()</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="NoorQuran — Lisez, écoutez et méditez le Saint Coran avec sérénité.">
+  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoorQuran">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="/noorquran_blue_icon_192.png">
+  <link rel="icon" href="noorquran_blue_icon_192.png">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+  <title>NoorQuran — Application Coranique</title>
+  <link rel="preload" href="fonts/amiri-quran-uthmani.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="css/noor.css?v=13">
+  <script>if('fonts'in document){const f=new FontFace('Amiri Quran',"url('fonts/amiri-quran-uthmani.woff2') format('woff2'),url('fonts/amiri-quran.ttf') format('truetype')",{unicodeRange:'U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC',display:'swap'});f.load().then(ff=>document.fonts.add(ff)).catch(()=>{});}</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Modal À propos -->
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal">
+      <p class="basmala" style="font-size:1.2rem;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      <h2 class="modal-title">À propos de NoorQuran</h2>
+      <p class="modal-body">
+        <strong>NoorQuran</strong> est une application coranique conçue par <strong>Falilou Diouf</strong>, étudiant en informatique au Sénégal.<br><br>
+        L'objectif : offrir une expérience de lecture, d'écoute et de méditation du Saint Coran — belle, sobre et accessible partout.<br><br>
+        <span style="color:var(--primary-500);">© 2026 Falilou Diouf</span>
+      </p>
+      <button class="modal-close" onclick="closeAbout()">Fermer</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <div class="navbar">
+  <a href="index.html" class="navbar-logo">
+    <img src="logo.png" alt="NoorQuran">
+    <span>NoorQuran</span>
+  </a>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <i data-lucide="menu"></i>
+  </button>
+  <div class="navbar-links" id="navbarLinks">
+    <a href="index.html">Accueil</a>
+    <a href="sourates.html">Sourates</a>
+    <a href="dhikr.html">Dhikr</a>
+    <a href="lire-sourate.html">Lire</a>
+    <a href="lecture.html">Écoute</a>
+    <a href="prieres.html">Prières</a>
+  </div>
+  <div class="navbar-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Changer le thème">
+      <i data-lucide="moon"></i>
+    </button>
+  </div>
+</div>
+
+  <main>
+    <div class="hero">
+      <p class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      <div style="width:120px; height:120px; margin:0 auto var(--space-4); border-radius:50%; overflow:hidden; background:var(--bg-surface);">
+        <img src="Falilou_diouf.jpg" alt="Falilou Diouf" style="width:100%; height:100%; object-fit:cover;">
+      </div>
+      <h1>Falilou Diouf</h1>
+      <p class="hero-subtitle">Étudiant en informatique au Sénégal</p>
+      <p class="hero-desc">
+        Une application coranique pour lire, écouter et méditer le Saint Coran — en tout lieu, en toute sérénité.
+      </p>
+      <div class="cta-group">
+        <a href="sourates.html" class="btn btn-primary">Explorer les Sourates</a>
+        <a href="lecture.html" class="btn btn-ghost">Écouter</a>
+        <a href="dhikr.html" class="btn btn-ghost">Dhikr</a>
+      </div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number">114</div><div class="stat-label">Sourates</div></div>
+      <div class="stat-card"><div class="stat-number">6236</div><div class="stat-label">Versets</div></div>
+      <div class="stat-card"><div class="stat-number">29</div><div class="stat-label">Récitateurs</div></div>
+      <div class="stat-card"><div class="stat-number">PWA</div><div class="stat-label">Installable</div></div>
+    </div>
+
+    <div class="divider"><div class="divider-line"></div></div>
+
+    <div class="quick-access">
+      <p class="section-label">Accès rapide</p>
+      <div class="quick-grid">
+        <a href="sourates.html" class="quick-card">
+          <div class="quick-icon"><i data-lucide="book-open"></i></div>
+          <div class="quick-title">Lire</div>
+          <div class="quick-desc">Parcourir les 114 sourates</div>
+        </a>
+        <a href="lecture.html" class="quick-card">
+          <div class="quick-icon"><i data-lucide="headphones"></i></div>
+          <div class="quick-title">Écouter</div>
+          <div class="quick-desc">Récitations audio HD</div>
+        </a>
+        <a href="dhikr.html" class="quick-card">
+          <div class="quick-icon"><i data-lucide="heart"></i></div>
+          <div class="quick-title">Dhikr</div>
+          <div class="quick-desc">Invocations & rappels</div>
+        </a>
+        <button class="quick-card" onclick="openAbout()">
+          <div class="quick-icon"><i data-lucide="info"></i></div>
+          <div class="quick-title">À propos</div>
+          <div class="quick-desc">À propos de l'application</div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer>© 2026 Falilou Diouf · NoorQuran</footer>
+
+  <script>
+    // ========== THÈME ==========
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    function setTheme(theme) {
+      const root = document.documentElement;
+      if (theme === 'light') root.setAttribute('data-theme', 'light');
+      else root.removeAttribute('data-theme');
+      root.style.colorScheme = theme;
+      const cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = theme === 'light' ? 'light dark' : 'dark light';
+      localStorage.setItem('theme', theme);
+      currentTheme = theme;
+      const btnIcon = document.querySelector('#themeBtn i');
+      if (btnIcon) {
+        btnIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    }
+    window.toggleTheme = () => setTheme(currentTheme === 'light' ? 'dark' : 'light');
+
+    // ========== MODAL ==========
+    function openAbout() {
+      document.getElementById('aboutModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAbout() {
+      document.getElementById('aboutModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAbout(); });
+
+    // ========== INIT ==========
+    document.addEventListener('DOMContentLoaded', () => {
+      setTheme(currentTheme);
+
+      // Modal clic en dehors
+      document.getElementById('aboutModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeAbout();
+      });
+
+      // Hamburger
+      const hamburger = document.getElementById('hamburgerBtn');
+      const navLinks  = document.getElementById('navbarLinks');
+      if (hamburger && navLinks) {
+        hamburger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          navLinks.classList.toggle('open');
+          const icon = hamburger.querySelector('i');
+          if (icon) {
+            icon.setAttribute('data-lucide', navLinks.classList.contains('open') ? 'x' : 'menu');
+            lucide.createIcons();
+          }
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+          link.addEventListener('click', () => {
+            navLinks.classList.remove('open');
+            const icon = hamburger.querySelector('i');
+            if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
+            navLinks.classList.remove('open');
+            const icon = hamburger.querySelector('i');
+            if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+          }
+        });
+      }
+
+      lucide.createIcons();
+    });
+
+    // ========== SERVICE WORKER — mise à jour automatique du cache ==========
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      }).catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) { refreshing = true; window.location.reload(); }
+      });
+    }
+  </script>
+</body>
+</html>

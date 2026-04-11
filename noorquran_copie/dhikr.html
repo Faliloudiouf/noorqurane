@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){var v='13';if(localStorage.getItem('nq_v')!==v){if('caches'in window)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})});if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(w){w.unregister()})});localStorage.setItem('nq_v',v);setTimeout(function(){location.reload(true)},300);return}}()</script>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2CA4AB">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoorQuran">
+  <title>Dhikr & Doua – NoorQuran</title>
+  <link rel="apple-touch-icon" href="/noorquran_blue_icon_192.png">
+  <link rel="icon" href="noorquran_blue_icon_192.png">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/amiri-quran-uthmani.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="css/noor.css?v=13">
+  <script>if('fonts'in document){const f=new FontFace('Amiri Quran',"url('fonts/amiri-quran-uthmani.woff2') format('woff2'),url('fonts/amiri-quran.ttf') format('truetype')",{unicodeRange:'U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC',display:'swap'});f.load().then(ff=>document.fonts.add(ff)).catch(()=>{});}</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+
+    /* ===== PARTICLES ===== */
+    .bg-particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .particle { position: absolute; border-radius: 50%; background: var(--primary-500); opacity: 0; animation: float-particle linear infinite; }
+    @keyframes float-particle {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.12; }
+      90%  { opacity: 0.04; }
+      100% { transform: translateY(-30px) scale(1); opacity: 0; }
+    }
+
+    /* ===== STREAK ===== */
+    .streak-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.3);
+      color: #F59E0B; border-radius: 20px; padding: 0.28rem 0.85rem;
+      font-size: 0.8rem; font-weight: 700; margin: 0 auto var(--space-2);
+    }
+    .streak-chip.hidden { display: none; }
+    .streak-chip svg { width: 13px; height: 13px; }
+
+    /* ===== CATEGORY PICKER ===== */
+    .cat-picker-wrap {
+      max-width: 960px; margin: 0 auto var(--space-4);
+      padding: 0 var(--space-4);
+    }
+    .cat-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: var(--space-2);
+    }
+    @media (max-width: 768px)  { .cat-picker { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px)  { .cat-picker { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); } }
+
+    .cat-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: var(--space-3) var(--space-3) var(--space-2);
+      cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      position: relative; overflow: hidden; min-width: 0;
+    }
+    .cat-card:hover { border-color: rgba(44,164,171,0.5); background: rgba(44,164,171,0.04); }
+    .cat-card.selected {
+      border-color: var(--primary-500);
+      background: rgba(44,164,171,0.08);
+      box-shadow: 0 0 0 1px var(--primary-500);
+    }
+    .cat-card-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      background: rgba(44,164,171,0.12); color: var(--primary-500);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cat-card-icon svg { width: 17px; height: 17px; }
+    .cat-card.selected .cat-card-icon { background: rgba(44,164,171,0.2); }
+    .cat-card-label { font-size: 0.8rem; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .cat-card-meta  { font-size: 0.65rem; color: var(--text-muted); }
+    .cat-card-bar {
+      width: 100%; height: 3px; background: var(--border-soft);
+      border-radius: 2px; overflow: hidden; margin-top: auto;
+    }
+    .cat-card-bar-fill {
+      height: 100%; background: var(--primary-500);
+      border-radius: 2px; transition: width 0.3s ease;
+    }
+    .cat-card.all-done .cat-card-bar-fill { background: var(--success); }
+    .cat-card.all-done .cat-card-icon { background: rgba(16,185,129,0.14); color: var(--success); }
+
+    /* ===== ACTIVE CATEGORY BAR ===== */
+    .active-cat-bar {
+      max-width: 960px; margin: 0 auto var(--space-4);
+      padding: 0 var(--space-4);
+      display: flex; align-items: center; gap: var(--space-3);
+    }
+    .active-cat-title {
+      display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0;
+    }
+    .active-cat-icon {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      background: rgba(44,164,171,0.12); color: var(--primary-500);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .active-cat-icon svg { width: 16px; height: 16px; }
+    .active-cat-name { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+    .active-cat-prog {
+      display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;
+    }
+    .active-prog-bar {
+      width: 90px; height: 5px; background: var(--border-soft);
+      border-radius: 3px; overflow: hidden;
+    }
+    .active-prog-fill {
+      height: 100%; background: var(--primary-500); border-radius: 3px; transition: width 0.3s;
+    }
+    .active-prog-text {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+      min-width: 32px; text-align: right;
+    }
+    .reset-all-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 0.38rem 0.8rem; border-radius: var(--radius-md);
+      background: transparent; border: 1px solid var(--border-soft);
+      color: var(--text-muted); font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); white-space: nowrap; flex-shrink: 0;
+    }
+    .reset-all-btn:hover { border-color: var(--error); color: var(--error); }
+    .reset-all-btn svg { width: 12px; height: 12px; }
+
+    /* ===== DHIKR GRID ===== */
+    .dhikr-grid {
+      max-width: 960px; margin: 0 auto;
+      padding: 0 var(--space-4) var(--space-8);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: var(--space-4);
+    }
+    @media (max-width: 600px) { .dhikr-grid { grid-template-columns: 1fr; padding: 0 var(--space-3) var(--space-8); } }
+
+    /* ===== CARD ===== */
+    .dhikr-card { position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .shimmer-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, rgba(44,164,171,0.07) 50%, transparent 100%);
+      transform: translateX(-100%);
+    }
+    .dhikr-card.just-completed .shimmer-overlay { animation: shimmer-run 0.9s ease forwards; }
+    @keyframes shimmer-run { to { transform: translateX(100%); } }
+
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: var(--space-2);
+    }
+    .card-focus-btn {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--bg-hover); border: 1px solid var(--border-soft);
+      color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition); flex-shrink: 0;
+    }
+    .card-focus-btn:hover { background: var(--primary-500); color: white; border-color: var(--primary-500); }
+    .card-focus-btn svg { width: 13px; height: 13px; }
+
+    /* ===== TAP ZONE ===== */
+    .tap-zone {
+      display: flex; flex-direction: column; align-items: center;
+      gap: var(--space-2); padding: var(--space-4) 0 var(--space-2); margin-top: auto;
+    }
+    .tap-ring-wrap {
+      position: relative; width: 112px; height: 112px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tap-ring-svg {
+      position: absolute; inset: 0; transform: rotate(-90deg); pointer-events: none;
+    }
+    .tap-ring-track { fill: none; stroke: var(--border-soft); stroke-width: 5.5; }
+    .tap-ring-fill {
+      fill: none; stroke: var(--primary-500); stroke-width: 5.5;
+      stroke-linecap: round; transition: stroke-dashoffset 0.22s ease;
+    }
+    .tap-ring-fill.complete { stroke: var(--success); }
+
+    /* The tap button */
+    .tap-btn {
+      position: relative; z-index: 1;
+      width: 82px; height: 82px; border-radius: 50%;
+      background: linear-gradient(140deg, var(--primary-400) 0%, var(--primary-700) 100%);
+      border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 4px 24px rgba(44,164,171,0.38);
+      animation: tap-glow 3.5s ease-in-out infinite;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      user-select: none; -webkit-tap-highlight-color: transparent; overflow: hidden;
+    }
+    @keyframes tap-glow {
+      0%,100% { box-shadow: 0 4px 24px rgba(44,164,171,0.38), 0 0 0 0 rgba(44,164,171,0.12); }
+      50%      { box-shadow: 0 4px 24px rgba(44,164,171,0.38), 0 0 0 10px rgba(44,164,171,0); }
+    }
+    .tap-btn:active { transform: scale(0.87); box-shadow: 0 2px 8px rgba(44,164,171,0.2); animation: none; }
+    .tap-btn.done {
+      background: linear-gradient(140deg, #10B981 0%, #047857 100%);
+      box-shadow: 0 4px 24px rgba(16,185,129,0.35); cursor: default; animation: none;
+    }
+    .tap-count {
+      font-size: 1.9rem; font-weight: 900; color: white; line-height: 1;
+    }
+    .tap-count.pulse { animation: num-pulse 0.22s ease; }
+    @keyframes num-pulse {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.45); }
+      100% { transform: scale(1); }
+    }
+    .tap-sub { font-size: 0.67rem; color: rgba(255,255,255,0.6); margin-top: 1px; }
+    .tap-check { color: white; }
+    .tap-check svg { width: 28px; height: 28px; }
+
+    .tap-ripple {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      animation: ripple-anim 0.4s ease-out forwards; pointer-events: none;
+    }
+    @keyframes ripple-anim {
+      0%   { transform: scale(0.55); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .tap-footer {
+      display: flex; align-items: center; justify-content: center; gap: var(--space-3);
+      min-height: 28px;
+    }
+    .tap-done-badge {
+      display: none; align-items: center; gap: 4px;
+      font-size: 0.73rem; font-weight: 700; color: var(--success);
+    }
+    .tap-done-badge.visible { display: inline-flex; }
+    .tap-done-badge svg { width: 13px; height: 13px; }
+    .counter-reset-btn {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: transparent; border: 1px solid var(--border-soft);
+      color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition); opacity: 0.5;
+    }
+    .counter-reset-btn:hover { border-color: var(--error); color: var(--error); opacity: 1; }
+    .counter-reset-btn svg { width: 12px; height: 12px; }
+
+    /* ===== ALL DONE STATE ===== */
+    .all-done-state {
+      display: none; max-width: 960px; margin: 0 auto var(--space-8);
+      padding: 0 var(--space-4);
+    }
+    .all-done-state.visible { display: block; }
+    .all-done-inner {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08) 0%, rgba(16,185,129,0.03) 100%);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8) var(--space-5);
+      text-align: center;
+    }
+    .all-done-inner svg { width: 48px; height: 48px; color: var(--success); margin-bottom: var(--space-3); }
+    .all-done-title { font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: var(--space-2); }
+    .all-done-sub { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+
+    /* ===== FAB — Pill redesign ===== */
+    .fab-wrap {
+      position: fixed;
+      bottom: calc(1.4rem + env(safe-area-inset-bottom));
+      right: 1.4rem;
+      z-index: 300;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    }
+    .fab-tooltip {
+      font-size: 0.68rem; color: var(--text-muted);
+      background: var(--bg-surface); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm); padding: 3px 8px;
+      white-space: nowrap; opacity: 0; transition: opacity 0.2s;
+      pointer-events: none;
+    }
+    .fab-wrap:hover .fab-tooltip { opacity: 1; }
+    .fab-pill {
+      display: flex; align-items: center; gap: 9px;
+      background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+      border: none; border-radius: 50px;
+      padding: 0.65rem 1.1rem 0.65rem 0.9rem;
+      box-shadow: 0 6px 28px rgba(44,164,171,0.42);
+      cursor: pointer; color: white;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+      animation: fab-glow 4s ease-in-out infinite;
+    }
+    @keyframes fab-glow {
+      0%,100% { box-shadow: 0 6px 28px rgba(44,164,171,0.42); }
+      50%      { box-shadow: 0 6px 28px rgba(44,164,171,0.42), 0 0 0 8px rgba(44,164,171,0); }
+    }
+    .fab-pill:active { transform: scale(0.93); box-shadow: 0 2px 10px rgba(44,164,171,0.25); animation: none; }
+    .fab-pill-icon { display: flex; align-items: center; opacity: 0.85; }
+    .fab-pill-icon svg { width: 19px; height: 19px; }
+    .fab-pill-count { font-size: 1.45rem; font-weight: 900; line-height: 1; min-width: 22px; text-align: center; }
+    .fab-pill-label { font-size: 0.6rem; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 1px; }
+
+    /* ===== FOCUS OVERLAY ===== */
+    .focus-overlay {
+      position: fixed; inset: 0; background: var(--bg-main);
+      z-index: 600; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: var(--space-6) var(--space-5);
+      opacity: 0; pointer-events: none; transition: opacity 0.28s; text-align: center;
+    }
+    .focus-overlay.open { opacity: 1; pointer-events: all; }
+    .focus-top-bar {
+      position: absolute; top: 1rem; left: 1rem; right: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .focus-close-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--bg-surface); border: 1px solid var(--border-soft);
+      color: var(--text-muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
+    }
+    .focus-close-btn:hover { background: var(--bg-hover); }
+    .focus-close-btn svg { width: 18px; height: 18px; }
+    .focus-cat-label {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text-muted); background: var(--bg-surface);
+      border: 1px solid var(--border-soft); border-radius: 20px; padding: 0.2rem 0.7rem;
+    }
+    .focus-cat-label svg { width: 12px; height: 12px; }
+    .focus-nav-wrap { display: flex; gap: var(--space-2); }
+    .focus-nav-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--bg-surface); border: 1px solid var(--border-soft);
+      color: var(--text-secondary); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: var(--transition);
+    }
+    .focus-nav-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .focus-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+    .focus-nav-btn svg { width: 15px; height: 15px; }
+    .focus-main { display: flex; flex-direction: column; align-items: center; max-width: 600px; width: 100%; }
+    .focus-arabic-text {
+      font-family: 'Noto Naskh Arabic', serif;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      line-height: 1.8; direction: rtl; color: var(--primary-400); margin-bottom: var(--space-3);
+    }
+    .focus-latin-text { font-size: 0.81rem; color: var(--text-muted); font-style: italic; margin-bottom: var(--space-1); }
+    .focus-french-text { font-size: 0.87rem; color: var(--text-secondary); margin-bottom: var(--space-5); max-width: 460px; line-height: 1.5; }
+    .focus-tap-btn {
+      width: 128px; height: 128px; border-radius: 50%;
+      background: linear-gradient(140deg, var(--primary-400) 0%, var(--primary-700) 100%);
+      border: none; color: white;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 38px rgba(44,164,171,0.44);
+      transition: transform 0.1s, box-shadow 0.1s; margin-bottom: var(--space-5);
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .focus-tap-btn:active { transform: scale(0.92); }
+    .focus-tap-btn.done { background: linear-gradient(140deg, #10B981 0%, #047857 100%); cursor: default; }
+    .focus-tap-count  { font-size: 2.4rem; font-weight: 800; line-height: 1; }
+    .focus-tap-target { font-size: 0.8rem; opacity: 0.72; margin-top: 2px; }
+    .focus-progress-wrap {
+      width: 100%; max-width: 260px; height: 5px;
+      background: var(--border-soft); border-radius: 3px; margin-bottom: var(--space-3);
+    }
+    .focus-progress-fill { height: 100%; background: var(--primary-500); border-radius: 3px; transition: width 0.2s; }
+    .focus-progress-fill.done { background: var(--success); }
+    .focus-benefit {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 0.77rem; color: var(--primary-500); margin-bottom: var(--space-5);
+    }
+    .focus-benefit svg { width: 13px; height: 13px; }
+    .focus-pos { font-size: 0.67rem; color: var(--text-muted); position: absolute; bottom: 1.4rem; }
+
+  </style>
+</head>
+<body>
+
+  <div class="bg-particles" id="bgParticles" aria-hidden="true"></div>
+
+  <!-- ===== FOCUS OVERLAY ===== -->
+  <div class="focus-overlay" id="focusOverlay" role="dialog" aria-modal="true">
+    <div class="focus-top-bar">
+      <button class="focus-close-btn" id="focusCloseBtn" aria-label="Fermer">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="focus-cat-label" id="focusCatLabel"></div>
+      <div class="focus-nav-wrap">
+        <button class="focus-nav-btn" id="focusPrevBtn" aria-label="Précédent">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <button class="focus-nav-btn" id="focusNextBtn" aria-label="Suivant">
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+    </div>
+    <div class="focus-main">
+      <p class="focus-arabic-text" id="focusArabicText" lang="ar" dir="rtl"></p>
+      <p class="focus-latin-text"  id="focusLatinText"></p>
+      <p class="focus-french-text" id="focusFrenchText"></p>
+      <button class="focus-tap-btn" id="focusTapBtn">
+        <span class="focus-tap-count"  id="focusTapCount">0</span>
+        <span class="focus-tap-target" id="focusTapTarget">/ 33</span>
+      </button>
+      <div class="focus-progress-wrap">
+        <div class="focus-progress-fill" id="focusProgressFill"></div>
+      </div>
+      <div class="focus-benefit" id="focusBenefit"></div>
+    </div>
+    <div class="focus-pos" id="focusPos"></div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <div class="navbar">
+    <a href="index.html" class="navbar-logo">
+      <img src="logo.png" alt="NoorQuran"><span>NoorQuran</span>
+    </a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+    <div class="navbar-links" id="navbarLinks">
+      <a href="index.html">Accueil</a>
+      <a href="sourates.html">Sourates</a>
+      <a href="dhikr.html" class="active">Dhikr</a>
+      <a href="lire-sourate.html">Lire</a>
+      <a href="lecture.html">Écoute</a>
+      <a href="prieres.html">Prières</a>
+    </div>
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Thème">
+        <i data-lucide="moon"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <div class="hero">
+    <div class="hero-badge"><i data-lucide="heart"></i><span>Remembrance of Allah</span></div>
+    <h1>Dhikr & Doua</h1>
+    <p class="hero-arabic" lang="ar" dir="rtl">اذْكُرُوا اللَّهَ ذِكْرًا كَثِيرًا</p>
+    <p class="hero-sub">Invoquez Allah fréquemment — <em>Coran 33:41</em></p>
+    <div class="streak-chip hidden" id="streakChip">
+      <i data-lucide="flame"></i><span id="streakCount">0</span> jours de suite
+    </div>
+  </div>
+
+  <!-- ===== STATS BAR ===== -->
+  <div class="dhikr-stats-bar">
+    <div class="dhikr-stats-inner">
+      <div class="dhikr-stat-item">
+        <span class="dhikr-stat-value" id="statToday">0</span>
+        <span class="dhikr-stat-label">Aujourd'hui</span>
+      </div>
+      <div class="dhikr-stat-item">
+        <span class="dhikr-stat-value" id="statCompleted">0</span>
+        <span class="dhikr-stat-label">Complétés</span>
+      </div>
+      <button class="dhikr-reset-btn" id="statsResetBtn">
+        <i data-lucide="rotate-ccw"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== CATEGORY PICKER ===== -->
+  <div class="cat-picker-wrap">
+    <div class="cat-picker" id="catPicker"></div>
+  </div>
+
+  <!-- ===== ACTIVE CATEGORY BAR ===== -->
+  <div class="active-cat-bar" id="activeCatBar">
+    <div class="active-cat-title">
+      <div class="active-cat-icon" id="activeCatIcon"></div>
+      <span class="active-cat-name" id="activeCatName"></span>
+    </div>
+    <div class="active-cat-prog">
+      <div class="active-prog-bar">
+        <div class="active-prog-fill" id="activeProgFill"></div>
+      </div>
+      <span class="active-prog-text" id="activeProgText">0/0</span>
+    </div>
+    <button class="reset-all-btn" id="resetAllBtn">
+      <i data-lucide="rotate-ccw"></i> Tout reset
+    </button>
+  </div>
+
+  <!-- ===== DHIKR GRID ===== -->
+  <main class="dhikr-grid" id="dhikrGrid"></main>
+
+  <!-- ===== ALL DONE ===== -->
+  <div class="all-done-state" id="allDoneState">
+    <div class="all-done-inner">
+      <i data-lucide="check-circle-2"></i>
+      <div class="all-done-title">Masha'Allah !</div>
+      <p class="all-done-sub">Tous les adhkar de cette catégorie sont terminés.<br>Qu'Allah accepte votre dhikr et vous récompense.</p>
+    </div>
+  </div>
+
+  <!-- ===== FAB ===== -->
+  <div class="fab-wrap">
+    <div class="fab-tooltip">Compteur libre · appui long = reset</div>
+    <button class="fab-pill" id="fabBtn" aria-label="Compteur dhikr libre">
+      <span class="fab-pill-icon"><i data-lucide="repeat-2"></i></span>
+      <div>
+        <div class="fab-pill-count" id="fabCount">0</div>
+        <div class="fab-pill-label">Libre</div>
+      </div>
+    </button>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <footer>© 2026 Falilou Diouf · NoorQuran</footer>
+
+  <script>
+  // ======================================================
+  // NOORQURAN — DHIKR v9.0
+  // ======================================================
+
+  let DHIKR_DATA = null;
+
+  async function loadDhikrData() {
+    try {
+      const res = await fetch('./dhikr-data.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      DHIKR_DATA = await res.json();
+    } catch (err) {
+      console.error('dhikr-data:', err);
+      document.getElementById('dhikrGrid').innerHTML =
+        '<p style="grid-column:1/-1;text-align:center;color:var(--error);padding:2rem">Impossible de charger les données.</p>';
+    }
+  }
+
+  // ========== CONSTANTS ==========
+  const TAP_R    = 50;
+  const TAP_CIRC = +(2 * Math.PI * TAP_R).toFixed(2); // 314.16
+
+  const LS_DATE   = 'nq_dhikr_date';
+  const LS_COUNTS = 'nq_dhikr_counts';
+  const LS_STATS  = 'nq_dhikr_stats';
+  const LS_FAB    = 'nq_dhikr_fab';
+  const LS_STREAK = 'nq_streak';
+
+  // ========== STATE ==========
+  let activeCategory = 'matin';
+  let sessionCount   = 0;
+  let fabTotal       = 0;
+  let focusCatKey    = null;
+  let focusIndex     = 0;
+
+  // ========== DATE / COUNTS ==========
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+  function getCounts() {
+    try {
+      if (localStorage.getItem(LS_DATE) !== todayStr()) {
+        localStorage.setItem(LS_DATE, todayStr());
+        localStorage.setItem(LS_COUNTS, '{}');
+        return {};
+      }
+      return JSON.parse(localStorage.getItem(LS_COUNTS) || '{}');
+    } catch (_) { return {}; }
+  }
+
+  function setCount(id, val) {
+    const c = getCounts(); c[id] = val;
+    localStorage.setItem(LS_COUNTS, JSON.stringify(c));
+    localStorage.setItem(LS_DATE, todayStr());
+  }
+
+  function getCount(id) { return getCounts()[id] || 0; }
+
+  function getStats() {
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_STATS) || '{}');
+      return s.date === todayStr() ? s : { date: todayStr(), total: 0, completed: 0 };
+    } catch (_) { return { date: todayStr(), total: 0, completed: 0 }; }
+  }
+
+  function saveStats(s) {
+    localStorage.setItem(LS_STATS, JSON.stringify({ ...s, date: todayStr() }));
+  }
+
+  function refreshStats() {
+    const s = getStats();
+    const et = document.getElementById('statToday');
+    const ec = document.getElementById('statCompleted');
+    if (et) et.textContent = s.total     || 0;
+    if (ec) ec.textContent = s.completed || 0;
+  }
+
+  // ========== STREAK ==========
+  function getStreak() {
+    try { return JSON.parse(localStorage.getItem(LS_STREAK) || '{"date":"","count":0}'); }
+    catch (_) { return { date: '', count: 0 }; }
+  }
+
+  function touchStreak() {
+    const streak = getStreak(), today = todayStr();
+    if (streak.date === today) return;
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const count = streak.date === yesterday ? streak.count + 1 : 1;
+    localStorage.setItem(LS_STREAK, JSON.stringify({ date: today, count }));
+  }
+
+  function refreshStreakDisplay() {
+    const streak = getStreak();
+    const chip   = document.getElementById('streakChip');
+    const cnt    = document.getElementById('streakCount');
+    if (!chip || !cnt) return;
+    if (streak.count >= 2) { cnt.textContent = streak.count; chip.classList.remove('hidden'); }
+    else chip.classList.add('hidden');
+  }
+
+  // ========== THEME ==========
+  let currentTheme = localStorage.getItem('theme') || 'dark';
+  function setTheme(t) {
+    const root = document.documentElement;
+    if (t === 'light') root.setAttribute('data-theme', 'light');
+    else root.removeAttribute('data-theme');
+    root.style.colorScheme = t;
+    const cs = document.querySelector('meta[name="color-scheme"]');
+    if (cs) cs.content = t === 'light' ? 'light dark' : 'dark light';
+    localStorage.setItem('theme', t);
+    currentTheme = t;
+    const icon = document.querySelector('#themeBtn i');
+    if (icon) { icon.setAttribute('data-lucide', t === 'light' ? 'sun' : 'moon'); lucide.createIcons(); }
+  }
+  window.toggleTheme = () => setTheme(currentTheme === 'light' ? 'dark' : 'light');
+
+  // ========== PARTICLES ==========
+  function initParticles() {
+    const c = document.getElementById('bgParticles');
+    if (!c) return;
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const sz = Math.random() * 2.5 + 1;
+      p.style.cssText = [
+        `width:${sz}px`, `height:${sz}px`, `left:${Math.random() * 100}%`,
+        `animation-duration:${Math.random() * 14 + 18}s`,
+        `animation-delay:${Math.random() * 16}s`
+      ].join(';');
+      c.appendChild(p);
+    }
+  }
+
+  // ========== FIND ITEM ==========
+  function findItemWithKey(id) {
+    for (const [catKey, cat] of Object.entries(DHIKR_DATA)) {
+      const item = cat.items.find(i => i.id === id);
+      if (item) return { item, catKey };
+    }
+    return null;
+  }
+
+  // ========== TAP RING ==========
+  function buildTapRingSVG(id, count, target) {
+    const pct    = target > 0 ? Math.min(count / target, 1) : 0;
+    const offset = +(TAP_CIRC * (1 - pct)).toFixed(2);
+    const done   = count >= target;
+    return `<svg class="tap-ring-svg" viewBox="0 0 112 112" width="112" height="112" aria-hidden="true">
+      <circle class="tap-ring-track" cx="56" cy="56" r="${TAP_R}"/>
+      <circle class="tap-ring-fill${done ? ' complete' : ''}" cx="56" cy="56" r="${TAP_R}"
+        stroke-dasharray="${TAP_CIRC}" stroke-dashoffset="${offset}" id="tapring-${id}"/>
+    </svg>`;
+  }
+
+  function updateTapRing(id, count, target) {
+    const el = document.getElementById('tapring-' + id);
+    if (!el) return;
+    el.style.strokeDashoffset = (TAP_CIRC * (1 - Math.min(count / target, 1))).toFixed(2);
+    el.classList.toggle('complete', count >= target);
+  }
+
+  // ========== BUILD CARD ==========
+  function buildCard(item, catKey) {
+    const count  = getCount(item.id);
+    const done   = count >= item.target;
+    const cat    = DHIKR_DATA[catKey];
+    const arabCls = cat.goldText ? 'card-arabic gold-text' : 'card-arabic';
+
+    const card = document.createElement('article');
+    card.className = 'dhikr-card' + (done ? ' completed' : '');
+    card.id = 'card-' + item.id;
+
+    card.innerHTML = `
+      <div class="shimmer-overlay" aria-hidden="true"></div>
+      <div class="card-header">
+        <span class="source-tag">${item.source}</span>
+        <button class="card-focus-btn" data-id="${item.id}" data-cat="${catKey}" aria-label="Mode focus">
+          <i data-lucide="maximize-2"></i>
+        </button>
+      </div>
+      <p class="${arabCls}" lang="ar" dir="rtl">${item.arabic}</p>
+      <p class="card-latin">${item.latin}</p>
+      <p class="card-french">${item.french}</p>
+      <span class="benefit-badge">${item.benefit}</span>
+      <div class="tap-zone">
+        <div class="tap-ring-wrap">
+          ${buildTapRingSVG(item.id, count, item.target)}
+          <button class="tap-btn${done ? ' done' : ''}"
+            data-id="${item.id}" data-action="tap"
+            aria-label="Compter — ${count} sur ${item.target}">
+            <span class="tap-count" id="num-${item.id}">${count}</span>
+            ${done
+              ? `<span class="tap-check"><i data-lucide="check"></i></span>`
+              : `<span class="tap-sub">/ ${item.target}</span>`}
+          </button>
+        </div>
+        <div class="tap-footer">
+          <span class="tap-done-badge${done ? ' visible' : ''}" id="badge-${item.id}">
+            <i data-lucide="check-circle-2"></i> Accompli
+          </span>
+          <button class="counter-reset-btn" data-id="${item.id}" data-action="reset"
+            aria-label="Réinitialiser">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+      </div>
+    `;
+    return card;
+  }
+
+  // ========== RENDER ==========
+  function renderCatPicker() {
+    const picker = document.getElementById('catPicker');
+    picker.innerHTML = '';
+    Object.entries(DHIKR_DATA).forEach(([key, cat]) => {
+      const completed = cat.items.filter(i => getCount(i.id) >= i.target).length;
+      const total     = cat.items.length;
+      const pct       = total > 0 ? (completed / total) * 100 : 0;
+      const allDone   = completed === total;
+
+      const card = document.createElement('button');
+      card.className = 'cat-card' + (key === activeCategory ? ' selected' : '') + (allDone ? ' all-done' : '');
+      card.dataset.cat = key;
+      card.setAttribute('aria-label', cat.label);
+      card.innerHTML = `
+        <div class="cat-card-icon"><i data-lucide="${cat.icon}"></i></div>
+        <div class="cat-card-label">${cat.label}</div>
+        <div class="cat-card-meta">${total} adhkar</div>
+        <div class="cat-card-bar">
+          <div class="cat-card-bar-fill" id="pickbar-${key}" style="width:${pct}%"></div>
+        </div>
+      `;
+      card.addEventListener('click', () => switchCat(key));
+      picker.appendChild(card);
+    });
+    lucide.createIcons({ nodes: [picker] });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('dhikrGrid');
+    grid.innerHTML = '';
+    const cat = DHIKR_DATA[activeCategory];
+    cat.items.forEach(item => grid.appendChild(buildCard(item, activeCategory)));
+    lucide.createIcons({ nodes: [grid] });
+    refreshCatProgress();
+    refreshAllDone();
+  }
+
+  function switchCat(key) {
+    activeCategory = key;
+    // Update picker selection
+    document.querySelectorAll('.cat-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.cat === key);
+    });
+    renderGrid();
+    updateActiveCatBar();
+  }
+
+  function updateActiveCatBar() {
+    const cat = DHIKR_DATA[activeCategory];
+    if (!cat) return;
+    const iconEl = document.getElementById('activeCatIcon');
+    const nameEl = document.getElementById('activeCatName');
+    if (iconEl) { iconEl.innerHTML = `<i data-lucide="${cat.icon}"></i>`; lucide.createIcons({ nodes: [iconEl] }); }
+    if (nameEl) nameEl.textContent = cat.label;
+    refreshCatProgress();
+  }
+
+  // ========== PROGRESS ==========
+  function refreshCatProgress() {
+    const cat       = DHIKR_DATA[activeCategory];
+    const completed = cat.items.filter(i => getCount(i.id) >= i.target).length;
+    const total     = cat.items.length;
+    const pct       = total > 0 ? (completed / total) * 100 : 0;
+
+    const fill = document.getElementById('activeProgFill');
+    const txt  = document.getElementById('activeProgText');
+    if (fill) fill.style.width = pct + '%';
+    if (txt)  txt.textContent  = completed + '/' + total;
+
+    // Also update picker card bar
+    const pickBar = document.getElementById('pickbar-' + activeCategory);
+    if (pickBar) pickBar.style.width = pct + '%';
+
+    // Update picker card all-done class
+    const pickCard = document.querySelector(`.cat-card[data-cat="${activeCategory}"]`);
+    if (pickCard) pickCard.classList.toggle('all-done', completed === total);
+  }
+
+  function refreshAllDone() {
+    const cat   = DHIKR_DATA[activeCategory];
+    const allOk = cat.items.length > 0 && cat.items.every(i => getCount(i.id) >= i.target);
+    document.getElementById('allDoneState').classList.toggle('visible', allOk);
+    document.getElementById('dhikrGrid').style.display = allOk ? 'none' : '';
+  }
+
+  // ========== RIPPLE ==========
+  function addRipple(btn) {
+    const r = document.createElement('span');
+    r.className = 'tap-ripple';
+    btn.appendChild(r);
+    r.addEventListener('animationend', () => r.remove(), { once: true });
+  }
+
+  // ========== TAP ==========
+  function tapItem(id) {
+    const found = findItemWithKey(id);
+    if (!found) return;
+    const { item, catKey } = found;
+    const cur = getCount(id);
+    if (cur >= item.target) return;
+
+    const next = cur + 1;
+    setCount(id, next);
+    if (navigator.vibrate) navigator.vibrate(22);
+
+    sessionCount++;
+    const stats = getStats();
+    stats.total = (stats.total || 0) + 1;
+    saveStats(stats);
+    refreshStats();
+    touchStreak();
+    refreshStreakDisplay();
+
+    // Number display
+    const numEl = document.getElementById('num-' + id);
+    if (numEl) {
+      numEl.textContent = next;
+      numEl.classList.remove('pulse');
+      void numEl.offsetWidth;
+      numEl.classList.add('pulse');
+    }
+
+    // Ring
+    updateTapRing(id, next, item.target);
+
+    // Ripple on the button
+    const tapBtn = document.querySelector(`.tap-btn[data-id="${id}"]`);
+    if (tapBtn) addRipple(tapBtn);
+
+    // Completion or progress
+    if (next >= item.target) {
+      onItemComplete(id, catKey);
+    } else {
+      refreshCatProgress();
+    }
+
+    // Focus sync
+    syncFocusIfOpen(id, next, item.target);
+  }
+
+  function syncFocusIfOpen(id, next, target) {
+    if (!focusCatKey) return;
+    const items = DHIKR_DATA[focusCatKey]?.items;
+    if (!items || items[focusIndex]?.id !== id) return;
+    const pct = Math.min((next / target) * 100, 100);
+    document.getElementById('focusTapCount').textContent     = next;
+    document.getElementById('focusProgressFill').style.width = pct + '%';
+    if (next >= target) {
+      document.getElementById('focusTapBtn').classList.add('done');
+      document.getElementById('focusProgressFill').classList.add('done');
+    }
+  }
+
+  function onItemComplete(id, catKey) {
+    // Rebuild the card cleanly (guarantees full done state)
+    const found = findItemWithKey(id);
+    if (found) {
+      const oldCard = document.getElementById('card-' + id);
+      if (oldCard) {
+        const newCard = buildCard(found.item, catKey);
+        newCard.classList.add('just-completed');
+        oldCard.replaceWith(newCard);
+        lucide.createIcons({ nodes: [newCard] });
+        setTimeout(() => newCard.classList.remove('just-completed'), 900);
+      }
+    }
+
+    const stats = getStats();
+    stats.completed = (stats.completed || 0) + 1;
+    saveStats(stats);
+    refreshStats();
+    if (navigator.vibrate) navigator.vibrate([35, 20, 55]);
+
+    refreshCatProgress();
+
+    const cat   = DHIKR_DATA[catKey];
+    const allOk = cat.items.every(i => getCount(i.id) >= i.target);
+    if (allOk) {
+      setTimeout(() => { showToast('check-circle-2', "Masha'Allah !", `Adhkar « ${cat.label} » terminés !`); refreshAllDone(); }, 350);
+    } else {
+      showToast('check', 'Dhikr accompli !', "Qu'Allah vous récompense.");
+    }
+  }
+
+  // ========== RESET ==========
+  function resetItem(id) {
+    const found = findItemWithKey(id);
+    if (!found) return;
+    const { item, catKey } = found;
+
+    setCount(id, 0);
+
+    // Rebuild card cleanly
+    const oldCard = document.getElementById('card-' + id);
+    if (oldCard) {
+      const newCard = buildCard(item, catKey);
+      oldCard.replaceWith(newCard);
+      lucide.createIcons({ nodes: [newCard] });
+    }
+
+    refreshCatProgress();
+    refreshAllDone();
+  }
+
+  function resetCategory(key) {
+    const cat = DHIKR_DATA[key];
+    if (!cat) return;
+    cat.items.forEach(item => setCount(item.id, 0));
+    if (key === activeCategory) {
+      renderGrid(); // full re-render with clean state
+    }
+    showToast('rotate-ccw', 'Réinitialisé', `Adhkar « ${cat.label} » remis à zéro.`);
+  }
+
+  // ========== FOCUS MODE ==========
+  function openFocus(itemId, catKey) {
+    focusCatKey = catKey;
+    const items = DHIKR_DATA[catKey].items;
+    focusIndex  = Math.max(0, items.findIndex(i => i.id === itemId));
+    renderFocusItem();
+    document.getElementById('focusOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lucide.createIcons({ nodes: [document.getElementById('focusOverlay')] });
+  }
+
+  function closeFocus() {
+    document.getElementById('focusOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    focusCatKey = null;
+  }
+
+  function renderFocusItem() {
+    if (!focusCatKey) return;
+    const cat   = DHIKR_DATA[focusCatKey];
+    const items = cat.items;
+    const item  = items[focusIndex];
+    if (!item) return;
+
+    const count = getCount(item.id);
+    const pct   = Math.min((count / item.target) * 100, 100);
+    const done  = count >= item.target;
+
+    const catLabelEl = document.getElementById('focusCatLabel');
+    catLabelEl.innerHTML = `<i data-lucide="${cat.icon}"></i><span>${cat.label}</span>`;
+    lucide.createIcons({ nodes: [catLabelEl] });
+
+    document.getElementById('focusArabicText').textContent   = item.arabic;
+    document.getElementById('focusLatinText').textContent    = item.latin;
+    document.getElementById('focusFrenchText').textContent   = item.french;
+    document.getElementById('focusTapCount').textContent     = count;
+    document.getElementById('focusTapTarget').textContent    = '/ ' + item.target;
+    document.getElementById('focusProgressFill').style.width = pct + '%';
+    document.getElementById('focusPos').textContent          = (focusIndex + 1) + ' / ' + items.length;
+
+    const benefitEl = document.getElementById('focusBenefit');
+    benefitEl.innerHTML = `<i data-lucide="lightbulb"></i><span>${item.benefit}</span>`;
+    lucide.createIcons({ nodes: [benefitEl] });
+
+    document.getElementById('focusTapBtn').classList.toggle('done', done);
+    document.getElementById('focusProgressFill').classList.toggle('done', done);
+    document.getElementById('focusPrevBtn').disabled = focusIndex === 0;
+    document.getElementById('focusNextBtn').disabled = focusIndex === items.length - 1;
+  }
+
+  function focusTap() {
+    if (!focusCatKey) return;
+    const item = DHIKR_DATA[focusCatKey]?.items[focusIndex];
+    if (!item || getCount(item.id) >= item.target) return;
+    tapItem(item.id);
+    // renderFocusItem is handled via syncFocusIfOpen inside tapItem
+    // but we still refresh nav buttons:
+    document.getElementById('focusPrevBtn').disabled = focusIndex === 0;
+    document.getElementById('focusNextBtn').disabled = focusIndex === (DHIKR_DATA[focusCatKey]?.items.length - 1);
+  }
+
+  // ========== FAB ==========
+  function initFab() {
+    fabTotal = parseInt(localStorage.getItem(LS_FAB) || '0', 10);
+    syncFab();
+    const btn = document.getElementById('fabBtn');
+    let holdTimer = null, isHolding = false;
+
+    function doTap() {
+      if (isHolding) return;
+      fabTotal++;
+      sessionCount++;
+      localStorage.setItem(LS_FAB, fabTotal);
+      const s = getStats(); s.total = (s.total || 0) + 1;
+      saveStats(s); syncFab(); refreshStats();
+      touchStreak(); refreshStreakDisplay();
+      if (navigator.vibrate) navigator.vibrate(22);
+      btn.style.transform = 'scale(0.92)';
+      setTimeout(() => { btn.style.transform = ''; }, 130);
+    }
+
+    function startHold() {
+      holdTimer = setTimeout(() => {
+        isHolding = true;
+        if (navigator.vibrate) navigator.vibrate([40, 20, 40]);
+        if (confirm('Réinitialiser le compteur libre ?')) {
+          fabTotal = 0; sessionCount = 0;
+          localStorage.setItem(LS_FAB, 0);
+          syncFab(); refreshStats();
+        }
+      }, 700);
+    }
+    function endHold() { clearTimeout(holdTimer); setTimeout(() => { isHolding = false; }, 50); }
+
+    btn.addEventListener('click',      doTap);
+    btn.addEventListener('mousedown',  startHold);
+    btn.addEventListener('mouseup',    endHold);
+    btn.addEventListener('mouseleave', endHold);
+    btn.addEventListener('touchstart', () => startHold(), { passive: true });
+    btn.addEventListener('touchend', e => { endHold(); e.preventDefault(); doTap(); });
+  }
+
+  function syncFab() {
+    const el = document.getElementById('fabCount');
+    if (el) el.textContent = fabTotal >= 10000 ? (fabTotal / 1000).toFixed(1) + 'k' : fabTotal;
+  }
+
+  // ========== TOAST ==========
+  function showToast(iconName, title, desc) {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `
+      <span class="toast-icon" aria-hidden="true"><i data-lucide="${iconName}"></i></span>
+      <div>
+        <div class="toast-title">${title}</div>
+        ${desc ? `<div class="toast-desc">${desc}</div>` : ''}
+      </div>
+    `;
+    lucide.createIcons({ nodes: [t] });
+    c.appendChild(t);
+    setTimeout(() => {
+      t.classList.add('exit');
+      t.addEventListener('animationend', () => t.remove(), { once: true });
+    }, 3600);
+  }
+
+  // ========== EVENTS ==========
+  function initEvents() {
+    // Grid: tap, reset per card, focus
+    document.getElementById('dhikrGrid').addEventListener('click', e => {
+      const tap    = e.target.closest('[data-action="tap"]');
+      const reset  = e.target.closest('[data-action="reset"]');
+      const focus  = e.target.closest('.card-focus-btn');
+      if (tap)   tapItem(tap.dataset.id);
+      if (reset) resetItem(reset.dataset.id);
+      if (focus) openFocus(focus.dataset.id, focus.dataset.cat);
+    });
+
+    // Reset all in category
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      const cat = DHIKR_DATA[activeCategory];
+      if (!confirm(`Réinitialiser tous les adhkar de « ${cat.label} » ?`)) return;
+      resetCategory(activeCategory);
+    });
+
+    // Stats reset
+    document.getElementById('statsResetBtn').addEventListener('click', () => {
+      if (!confirm('Réinitialiser les statistiques du jour ?')) return;
+      saveStats({ date: todayStr(), total: 0, completed: 0 });
+      sessionCount = 0; refreshStats();
+      showToast('rotate-ccw', 'Stats réinitialisées', '');
+    });
+
+    // Focus
+    document.getElementById('focusCloseBtn').addEventListener('click', closeFocus);
+    document.getElementById('focusTapBtn').addEventListener('click', focusTap);
+    document.getElementById('focusTapBtn').addEventListener('touchend', e => { e.preventDefault(); focusTap(); });
+    document.getElementById('focusPrevBtn').addEventListener('click', () => {
+      if (focusIndex > 0) { focusIndex--; renderFocusItem(); }
+    });
+    document.getElementById('focusNextBtn').addEventListener('click', () => {
+      const len = DHIKR_DATA[focusCatKey]?.items.length || 0;
+      if (focusIndex < len - 1) { focusIndex++; renderFocusItem(); }
+    });
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      const open = document.getElementById('focusOverlay').classList.contains('open');
+      if (e.key === 'Escape' && open)       closeFocus();
+      if (e.key === ' '     && open)        { e.preventDefault(); focusTap(); }
+      if (e.key === 'ArrowLeft'  && open && focusIndex > 0) { focusIndex--; renderFocusItem(); }
+      if (e.key === 'ArrowRight' && open) {
+        const len = DHIKR_DATA[focusCatKey]?.items.length || 0;
+        if (focusIndex < len - 1) { focusIndex++; renderFocusItem(); }
+      }
+    });
+  }
+
+  // ========== NAVBAR ==========
+  function initNavbar() {
+    const hamburger = document.getElementById('hamburgerBtn');
+    const navLinks  = document.getElementById('navbarLinks');
+    if (!hamburger || !navLinks) return;
+    hamburger.addEventListener('click', e => {
+      e.stopPropagation();
+      navLinks.classList.toggle('open');
+      const icon = hamburger.querySelector('i');
+      if (icon) { icon.setAttribute('data-lucide', navLinks.classList.contains('open') ? 'x' : 'menu'); lucide.createIcons(); }
+    });
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        const icon = hamburger.querySelector('i');
+        if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+      });
+    });
+    document.addEventListener('click', e => {
+      if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
+        navLinks.classList.remove('open');
+        const icon = hamburger.querySelector('i');
+        if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+      }
+    });
+  }
+
+  // ========== BOOT ==========
+  async function boot() {
+    setTheme(currentTheme);
+    initParticles();
+    refreshStats();
+    initFab();
+    refreshStreakDisplay();
+
+    await loadDhikrData();
+    if (!DHIKR_DATA) return;
+
+    // Default to first category if activeCategory missing from data
+    if (!DHIKR_DATA[activeCategory]) activeCategory = Object.keys(DHIKR_DATA)[0];
+
+    renderCatPicker();
+    updateActiveCatBar();
+    renderGrid();
+    initEvents();
+    initNavbar();
+    lucide.createIcons();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./service-worker.js').then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            nw.postMessage({ type: 'SKIP_WAITING' });
+          }
+        });
+      });
+    }).catch(() => {});
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) { refreshing = true; window.location.reload(); }
+    });
+  }
+  </script>
+</body>
+</html>

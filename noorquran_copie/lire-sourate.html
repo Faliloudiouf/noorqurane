@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){var v='13';if(localStorage.getItem('nq_v')!==v){if('caches'in window)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})});if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(w){w.unregister()})});localStorage.setItem('nq_v',v);setTimeout(function(){location.reload(true)},300);return}}()</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="NoorQuran — Lisez le Saint Coran verset par verset avec traduction.">
+  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoorQuran">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="/noorquran_blue_icon_192.png">
+  <link rel="icon" href="noorquran_blue_icon_192.png">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+  <title>NoorQuran — Lecture</title>
+
+  <!-- Préchargement police Amiri Quran WOFF2 — priorité haute, évite les rectangles sur mobile -->
+  <link rel="preload" href="fonts/amiri-quran-uthmani.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="css/noor.css?v=13">
+  <script>
+    if ('fonts' in document) {
+      const f = new FontFace('Amiri Quran',
+        "url('fonts/amiri-quran-uthmani.woff2') format('woff2'), url('fonts/amiri-quran.ttf') format('truetype')",
+        { unicodeRange: 'U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFC', display: 'swap' }
+      );
+      f.load().then(ff => { document.fonts.add(ff); }).catch(() => {});
+    }
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* ---- Bannière Bismillah ---- */
+    .basmala-banner {
+      text-align: center;
+      padding: 1.5rem 1rem 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .basmala-banner-text {
+      font-family: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', 'Al Bayan', serif;
+      font-size: 1.8rem;
+      color: var(--primary-400);
+      direction: rtl;
+      display: block;
+      line-height: 2;
+    }
+    /* Verset 1 de la Fatiha (la Bismillah numérotée) : visuel discret */
+    .ayah-basmala {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      text-align: center;
+    }
+    .ayah-basmala .arabic-authentic {
+      text-align: center;
+      color: var(--primary-400);
+    }
+    /* Additional styles for the TTS player and verse layout */
+    .tts-player {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 50px;
+      padding: 0.65rem 1.25rem;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(20px);
+      min-width: 260px;
+      max-width: 90vw;
+    }
+    .tts-player button {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--bg-hover);
+      border: none;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tts-player button:hover {
+      background: var(--primary-500);
+      color: white;
+    }
+    .verse-info {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ayah-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .play-verse-btn {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--bg-hover);
+      border: none;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .play-verse-btn:hover {
+      background: var(--primary-500);
+      color: white;
+    }
+    .reciter-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    #reciterSelect {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+    }
+
+    /* ── Actions par verset ─────────────────────────────────────── */
+    .verse-actions { display:flex; align-items:center; gap:0.4rem; }
+    .verse-action-btn {
+      width:28px; height:28px; border-radius:50%;
+      background:var(--bg-hover); border:none;
+      color:var(--text-muted);
+      display:inline-flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:var(--transition); flex-shrink:0;
+    }
+    .verse-action-btn:hover { background:var(--primary-500); color:white; }
+    .verse-action-btn svg { width:13px; height:13px; }
+    .copied-flash { background:var(--success) !important; color:white !important; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <!-- Mini audio player (fixed bottom) -->
+  <div class="tts-player" id="ttsPlayer">
+    <button id="ttsPlayPause" onclick="toggleAudio()" aria-label="Lecture / Pause">
+      <i data-lucide="play"></i>
+    </button>
+    <div class="verse-info" id="audioVerseInfo">Sélectionnez un verset</div>
+    <button onclick="stopAudio()" aria-label="Arrêter">
+      <i data-lucide="square"></i>
+    </button>
+  </div>
+
+  <!-- Navbar -->
+  <div class="navbar">
+  <a href="index.html" class="navbar-logo">
+    <img src="logo.png" alt="NoorQuran">
+    <span>NoorQuran</span>
+  </a>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <i data-lucide="menu"></i>
+  </button>
+  <div class="navbar-links" id="navbarLinks">
+    <a href="index.html">Accueil</a>
+    <a href="sourates.html">Sourates</a>
+    <a href="dhikr.html">Dhikr</a>
+    <a href="lire-sourate.html">Lire</a>
+    <a href="lecture.html">Écoute</a>
+    <a href="prieres.html">Prières</a>
+  </div>
+  <div class="navbar-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Changer le thème">
+      <i data-lucide="moon"></i>
+    </button>
+  </div>
+</div>
+
+  <main>
+    <div class="page-container">
+
+      <!-- Surah header -->
+      <div class="surah-header">
+        <h1 class="surah-title" id="surahTitle">Chargement...</h1>
+        <p class="surah-info" id="surahInfo"></p>
+      </div>
+
+      <!-- Reciter Section -->
+      <div class="reciters">
+        <div class="reciters-title"><i data-lucide="mic"></i> Récitateur</div>
+        <div id="reciterChips"></div>
+      </div>
+
+      <!-- Reciter Picker Modal -->
+      <div class="rp-overlay" id="rpOverlay" aria-hidden="true">
+        <div class="rp-sheet" role="dialog" aria-modal="true" aria-label="Choisir un récitateur">
+          <div class="rp-handle" aria-hidden="true"></div>
+          <div class="rp-header">
+            <h2 class="rp-title"><i data-lucide="mic-2"></i> Récitateurs <span class="rp-badge-count" id="rpCount"></span></h2>
+            <button class="rp-close" id="rpClose" aria-label="Fermer"><i data-lucide="x"></i></button>
+          </div>
+          <div class="rp-search-wrap">
+            <i data-lucide="search" class="rp-search-icon"></i>
+            <input type="search" class="rp-search" id="rpSearch" placeholder="Rechercher un récitateur...">
+          </div>
+          <div class="rp-grid" id="rpGrid"></div>
+        </div>
+      </div>
+
+      <!-- Navigation controls -->
+      <div class="nav-controls">
+        <button class="nav-btn" id="prevBtn" disabled aria-label="Sourate précédente">
+          <i data-lucide="chevron-left"></i>
+        </button>
+        <select class="nav-select" id="surahSelect">
+          <option>Chargement des sourates...</option>
+        </select>
+        <button class="nav-btn" id="nextBtn" disabled aria-label="Sourate suivante">
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Contrôle taille police -->
+      <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.5rem; margin-bottom:var(--space-3);">
+        <span style="font-size:0.72rem;color:var(--text-muted);">Taille des versets</span>
+        <div class="font-size-controls">
+          <button class="fs-btn" id="fsShrink" aria-label="Réduire la taille">A−</button>
+          <span id="fsDisplay">1.5</span>
+          <button class="fs-btn" id="fsGrow" aria-label="Agrandir la taille">A+</button>
+        </div>
+      </div>
+
+      <!-- Ayahs -->
+      <div id="ayahsContainer">
+        <div class="loading">
+          <div class="spinner"></div>
+          Chargement des versets...
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>© 2026 Falilou Diouf · NoorQuran</footer>
+
+  <script>
+    (function() {
+      const AUDIO_API_BASE = 'https://api.alquran.cloud/v1/surah';
+      let currentSurah = 1;
+      let allSurahs = [];
+      let cache = { surahList: null, surahData: {}, timeout: 1000 * 60 * 60 * 4 };
+      let currentRequest = null;
+
+      const RECITERS = [
+        { id:'alafasy',    name:'Mishary Rashid Alafasy',       country:'Koweït',          type:'Éducative', description:'Récitation claire et mélodieuse',       color1:'#1D9A8A', color2:'#0A6960', baseUrl:'https://everyayah.com/data/Alafasy_128kbps/' },
+        { id:'sudais',     name:'Abdul Rahman Al-Sudais',       country:'Arabie Saoudite', type:'Éducative', description:'Récitation de La Mecque, très claire',   color1:'#2563EB', color2:'#1D4ED8', baseUrl:'https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/' },
+        { id:'minshawi',   name:'Mohamed Siddiq El-Minshawi',   country:'Égypte',          type:'Haute',     description:'Maître de la récitation classique',      color1:'#D97706', color2:'#B45309', baseUrl:'https://everyayah.com/data/Minshawy_Murattal_128kbps/' },
+        { id:'shatri',     name:'Abu Bakr Al-Shatri',           country:'Arabie Saoudite', type:'Haute',     description:'Récitation mélodieuse très appréciée',   color1:'#7C3AED', color2:'#5B21B6', baseUrl:'https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps/' },
+        { id:'saadghamdi', name:'Saad Al-Ghamdi',               country:'Arabie Saoudite', type:'Éducative', description:'Voix claire et apaisante',               color1:'#059669', color2:'#047857', baseUrl:'https://everyayah.com/data/Ghamadi_40kbps/' },
+        { id:'husary',     name:'Mahmoud Khalil Al-Husary',     country:'Égypte',          type:'Éducative', description:'Récitation didactique, référence mondiale',color1:'#475569', color2:'#334155', baseUrl:'https://everyayah.com/data/Husary_128kbps/' },
+        { id:'ayyoub',     name:'Muhammad Ayyoub',              country:'Arabie Saoudite', type:'Haute',     description:'Ancien imam de la Mosquée du Prophète',  color1:'#B45309', color2:'#92400E', baseUrl:'https://everyayah.com/data/Muhammad_Ayyoub_128kbps/' },
+        { id:'jibreel',    name:'Muhammad Jibreel',             country:'Arabie Saoudite', type:'Haute',     description:'Récitation émotionnelle et touchante',   color1:'#BE185D', color2:'#9D174D', baseUrl:'https://everyayah.com/data/Muhammad_Jibreel_128kbps/' },
+      ];
+
+      let currentReciter = RECITERS[0];
+
+      function makeAvatarImg(r, size) {
+        const initials = r.name.split(' ').filter(w=>/[A-Za-z]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+        const s = size || 100;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${r.color1||'#1D9A8A'}"/><stop offset="100%" stop-color="${r.color2||'#0A6960'}"/></linearGradient></defs><circle cx="${s/2}" cy="${s/2}" r="${s/2}" fill="url(#g)"/><circle cx="${s/2}" cy="${s*0.36}" r="${s*0.17}" fill="rgba(255,255,255,0.88)"/><ellipse cx="${s/2}" cy="${s*0.82}" rx="${s*0.27}" ry="${s*0.23}" fill="rgba(255,255,255,0.88)"/></svg>`;
+        const fallback = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        return `<img src="img/reciters/${r.id}.jpg" data-fb="${fallback}" alt="${initials}" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='img/reciters/${r.id}.png';}else{this.src=this.dataset.fb;this.onerror=null;}" loading="lazy">`;
+      }
+
+      const elements = {
+        surahTitle: document.getElementById('surahTitle'),
+        surahInfo: document.getElementById('surahInfo'),
+        surahSelect: document.getElementById('surahSelect'),
+        prevBtn: document.getElementById('prevBtn'),
+        nextBtn: document.getElementById('nextBtn'),
+        ayahsContainer: document.getElementById('ayahsContainer')
+      };
+
+      let currentAudio = null;
+      let currentVerseInfo = null;
+
+      function abortCurrentRequest() {
+        if (currentRequest && currentRequest.abort) {
+          currentRequest.abort();
+          currentRequest = null;
+        }
+      }
+
+      function cleanAuthenticArabicText(text) {
+        if (!text) return '';
+        return text
+          // ٱ (U+0671 Alef Wasla) → ا : sécurité polices de repli (Amiri Quran le supporte)
+          .replace(/\u0671/g, '\u0627')
+          // Supprimer uniquement les délimiteurs typographiques (pas les signes de lecture Uthmani)
+          .replace(/[﴿﴾❪❫\u0600-\u0605\uFDFD]/g, '')
+          // Normaliser les espaces
+          .replace(/\s+/g, ' ')
+          .trim();
+        // NOTE : U+06DC (ۜ Small High Seen) et tous les signes Uthmani U+06D6–U+06ED
+        // sont CONSERVÉS : Amiri Quran les rend parfaitement sur tous appareils.
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeout = 10000) {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeout);
+        try {
+          const res = await fetch(url, { ...options, signal: controller.signal });
+          clearTimeout(id);
+          return res;
+        } catch (e) {
+          clearTimeout(id);
+          throw e;
+        }
+      }
+
+      async function loadSurahList() {
+        if (cache.surahList && Date.now() - cache.surahList.timestamp < cache.timeout) {
+          allSurahs = cache.surahList.data;
+          populateSurahSelect(allSurahs);
+          return;
+        }
+        try {
+          const res = await fetchWithTimeout(AUDIO_API_BASE);
+          if (!res.ok) throw new Error('Erreur réseau');
+          const data = await res.json();
+          if (data.code === 200) {
+            allSurahs = data.data;
+            cache.surahList = { data: data.data, timestamp: Date.now() };
+            populateSurahSelect(data.data);
+          } else throw new Error('API error');
+        } catch (err) {
+          console.warn('Chargement liste sourates échoué, fallback', err);
+          createFallbackSurahList();
+        }
+      }
+
+      function populateSurahSelect(surahs) {
+        elements.surahSelect.innerHTML = '';
+        surahs.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.number;
+          opt.textContent = `${s.number}. ${s.englishName} (${s.name})`;
+          if (s.number === currentSurah) opt.selected = true;
+          elements.surahSelect.appendChild(opt);
+        });
+      }
+
+      function createFallbackSurahList() {
+        elements.surahSelect.innerHTML = '';
+        for (let i = 1; i <= 114; i++) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          opt.textContent = `Sourate ${i}`;
+          if (i === currentSurah) opt.selected = true;
+          elements.surahSelect.appendChild(opt);
+        }
+      }
+
+      async function loadSurah(surahNumber) {
+        abortCurrentRequest();
+        if (surahNumber < 1 || surahNumber > 114) return;
+        currentSurah = surahNumber;
+        elements.ayahsContainer.innerHTML = '<div class="loading"><div class="spinner"></div>Chargement des versets...</div>';
+
+        try {
+          const cacheKey = `surah_${surahNumber}`;
+          let arabicVerses, frenchAyahs, surahData;
+
+          if (cache.surahData[cacheKey] && Date.now() - cache.surahData[cacheKey].timestamp < cache.timeout) {
+            const cached = cache.surahData[cacheKey];
+            surahData = cached.surahData;
+            arabicVerses = cached.arabicVerses;
+            frenchAyahs = cached.frenchAyahs;
+          } else {
+            const [surahRes, frenchRes] = await Promise.all([
+              fetchWithTimeout(`${AUDIO_API_BASE}/${surahNumber}`),
+              fetchWithTimeout(`${AUDIO_API_BASE}/${surahNumber}/fr.hamidullah`)
+            ]);
+            if (!surahRes.ok || !frenchRes.ok) throw new Error('Erreur chargement versets');
+            const surahDataJson = await surahRes.json();
+            const frenchDataJson = await frenchRes.json();
+            if (surahDataJson.code !== 200 || frenchDataJson.code !== 200) throw new Error('API error');
+            surahData = surahDataJson.data;
+            arabicVerses = surahData.ayahs;
+            frenchAyahs = frenchDataJson.data.ayahs;
+            cache.surahData[cacheKey] = { surahData, arabicVerses, frenchAyahs, timestamp: Date.now() };
+          }
+
+          updateSurahInfo(surahData);
+          displayAyahs(arabicVerses, frenchAyahs);
+          updateNavigation();
+          elements.surahSelect.value = surahNumber;
+          updateURL(surahNumber);
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            elements.ayahsContainer.innerHTML = `<div class="loading">❌ Erreur de chargement des versets</div>`;
+          }
+        }
+      }
+
+      function updateSurahInfo(s) {
+        const rev = s.revelationType === 'Meccan' ? 'La Mecque' : 'Médine';
+        elements.surahTitle.textContent = `${s.englishName} (${s.name})`;
+        elements.surahInfo.innerHTML = `<strong>${s.numberOfAyahs}</strong> versets · Révélée à <strong>${rev}</strong> · Sourate <strong>n°${s.number}</strong>`;
+      }
+
+      function displayAyahs(arabic, french) {
+        elements.ayahsContainer.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const showBanner = (currentSurah !== 1 && currentSurah !== 9);
+
+        // Bannière Bismillah : sauf At-Tawbah (9) et Al-Fatiha (1)
+        if (showBanner) {
+          const banner = document.createElement('div');
+          banner.className = 'basmala-banner';
+          banner.innerHTML = `<span class="basmala-banner-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>`;
+          frag.appendChild(banner);
+        }
+
+        arabic.forEach((v, i) => {
+          const d = document.createElement('div');
+          const num = v.numberInSurah || i + 1;
+          const isBasmalaVerse = (currentSurah === 1 && num === 1);
+          d.className = isBasmalaVerse ? 'ayah ayah-basmala' : 'ayah';
+
+          // Nettoyer le texte
+          let verseText = cleanAuthenticArabicText(v.text);
+
+          // L'API préfixe le verset 1 avec "بسم الله الرحمن الرحيم " (4 mots)
+          // Si la bannière est affichée, retirer ce doublon du verset 1
+          if (showBanner && num === 1) {
+            const words = verseText.trim().split(/\s+/);
+            verseText = words.length > 4 ? words.slice(4).join(' ') : '';
+            if (!verseText) return; // verset 1 était uniquement la Bismillah → skip
+          }
+
+          const frTrans = french[i]?.text || '';
+          const verseRef = `${currentSurah}:${num}`;
+
+          d.innerHTML = `
+            <div class="ayah-header">
+              <span class="ayah-number">${num}</span>
+              <div class="verse-actions">
+                <button class="verse-action-btn" title="Copier" onclick="copyVerse('${verseRef}', this)">
+                  <i data-lucide="copy"></i>
+                </button>
+                <button class="verse-action-btn" title="Partager" onclick="shareVerse('${verseRef}')">
+                  <i data-lucide="share-2"></i>
+                </button>
+                <button class="play-verse-btn" data-surah="${currentSurah}" data-verse="${num}" onclick="playVerse(this)">
+                  <i data-lucide="play"></i>
+                </button>
+              </div>
+            </div>
+            <div class="arabic-authentic" dir="rtl" data-verse-ref="${verseRef}">${verseText}</div>
+            <div class="french">${frTrans}</div>
+          `;
+          frag.appendChild(d);
+        });
+        elements.ayahsContainer.appendChild(frag);
+        lucide.createIcons();
+      }
+
+      function updateNavigation() {
+        elements.prevBtn.disabled = currentSurah <= 1;
+        elements.nextBtn.disabled = currentSurah >= 114;
+      }
+
+      function updateURL(num) {
+        const url = new URL(window.location);
+        url.searchParams.set('surah', num);
+        window.history.replaceState({ surah: num }, '', url);
+      }
+
+      elements.prevBtn.onclick = () => { if (currentSurah > 1) loadSurah(currentSurah - 1); };
+      elements.nextBtn.onclick = () => { if (currentSurah < 114) loadSurah(currentSurah + 1); };
+      elements.surahSelect.onchange = () => {
+        const val = parseInt(elements.surahSelect.value);
+        if (val !== currentSurah) loadSurah(val);
+      };
+      window.addEventListener('popstate', (e) => {
+        if (e.state?.surah) loadSurah(e.state.surah);
+      });
+
+      // ========== AUDIO FUNCTIONS ==========
+      const ttsPlayer = document.getElementById('ttsPlayer');
+      const audioVerseInfo = document.getElementById('audioVerseInfo');
+      let wakeLock = null;
+      let _wakeLockTimer = null;
+
+      async function requestWakeLock() {
+        clearTimeout(_wakeLockTimer);
+        if (!('wakeLock' in navigator) || wakeLock) return;
+        try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+      }
+      function releaseWakeLock(immediate) {
+        if (!wakeLock) return;
+        if (immediate) {
+          try { wakeLock.release(); } catch {}
+          wakeLock = null;
+          return;
+        }
+        clearTimeout(_wakeLockTimer);
+        _wakeLockTimer = setTimeout(() => {
+          if (wakeLock && (!currentAudio || currentAudio.paused)) {
+            try { wakeLock.release(); } catch {}
+            wakeLock = null;
+          }
+        }, 30000);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && currentAudio && !currentAudio.paused) {
+          requestWakeLock();
+        }
+      });
+
+      function updateMediaSession(surah, verse, reciterName) {
+        if (!('mediaSession' in navigator)) return;
+        try {
+          const base = new URL('./', window.location.href).href;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: `Verset ${surah}:${verse}`,
+            artist: reciterName,
+            album: 'NoorQuran',
+            artwork: [
+              { src: base + 'noorquran_blue_icon_96.png', sizes: '96x96', type: 'image/png' },
+              { src: base + 'noorquran_blue_icon_192.png', sizes: '192x192', type: 'image/png' },
+              { src: base + 'noorquran_blue_icon_512.png', sizes: '512x512', type: 'image/png' }
+            ]
+          });
+        } catch {}
+        try { navigator.mediaSession.setActionHandler('play', () => { if (currentAudio) currentAudio.play(); }); } catch {}
+        try { navigator.mediaSession.setActionHandler('pause', () => { if (currentAudio) currentAudio.pause(); }); } catch {}
+        try { navigator.mediaSession.setActionHandler('stop', () => stopAudio()); } catch {}
+        try { navigator.mediaSession.setActionHandler('previoustrack', null); } catch {}
+        try { navigator.mediaSession.setActionHandler('nexttrack', null); } catch {}
+      }
+
+      window.playVerse = function(button) {
+        const surahNumber = button.dataset.surah;
+        const verseNumber = button.dataset.verse;
+        if (!surahNumber || !verseNumber) return;
+
+        const reciter = currentReciter;
+        const surahPadded = surahNumber.toString().padStart(3, '0');
+        const versePadded = verseNumber.toString().padStart(3, '0');
+        const audioUrl = `${reciter.baseUrl}${surahPadded}${versePadded}.mp3`;
+
+        stopAudio();
+
+        currentAudio = new Audio(audioUrl);
+        currentAudio.setAttribute('playsinline', '');
+        currentAudio.setAttribute('webkit-playsinline', '');
+        currentVerseInfo = { surah: surahNumber, verse: verseNumber };
+
+        currentAudio.onplay = () => {
+          clearTimeout(_wakeLockTimer);
+          audioVerseInfo.textContent = `Verset ${surahNumber}:${verseNumber} - ${reciter.name}`;
+          ttsPlayer.style.display = 'flex';
+          const playIcon = ttsPlayer.querySelector('#ttsPlayPause i');
+          if (playIcon) playIcon.setAttribute('data-lucide', 'pause');
+          lucide.createIcons();
+          requestWakeLock();
+          updateMediaSession(surahNumber, verseNumber, reciter.name);
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+        };
+        currentAudio.onpause = () => {
+          const playIcon = ttsPlayer.querySelector('#ttsPlayPause i');
+          if (playIcon) playIcon.setAttribute('data-lucide', 'play');
+          lucide.createIcons();
+          releaseWakeLock(); // delayed 30s
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        };
+        currentAudio.onended = () => {
+          ttsPlayer.style.display = 'none';
+          releaseWakeLock(true); // immediate
+          currentAudio = null;
+          currentVerseInfo = null;
+        };
+        currentAudio.onerror = () => {
+          audioVerseInfo.textContent = 'Erreur de chargement';
+          setTimeout(() => { ttsPlayer.style.display = 'none'; }, 2000);
+          releaseWakeLock(true);
+          currentAudio = null;
+          currentVerseInfo = null;
+        };
+        currentAudio.play().catch(() => {
+          audioVerseInfo.textContent = 'Erreur de lecture';
+          setTimeout(() => { ttsPlayer.style.display = 'none'; }, 2000);
+          releaseWakeLock(true);
+          currentAudio = null;
+          currentVerseInfo = null;
+        });
+      };
+
+      window.toggleAudio = function() {
+        if (!currentAudio) return;
+        if (currentAudio.paused) {
+          currentAudio.play();
+        } else {
+          currentAudio.pause();
+        }
+      };
+
+      window.stopAudio = function() {
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+          currentVerseInfo = null;
+        }
+        releaseWakeLock();
+        ttsPlayer.style.display = 'none';
+      };
+
+      // ═══════════════════════════════════════════════════════
+      // COPIER / PARTAGER UN VERSET
+      // ═══════════════════════════════════════════════════════
+      window.copyVerse = function(ref, btn) {
+        const el = document.querySelector(`.arabic-authentic[data-verse-ref="${ref}"]`);
+        if (!el) return;
+        const arabic = el.textContent.trim();
+        const french = el.nextElementSibling?.textContent?.trim() || '';
+        const text = `${arabic}\n\n${french}\n\n— Coran ${ref} | NoorQuran`;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.classList.add('copied-flash');
+          setTimeout(() => btn.classList.remove('copied-flash'), 1200);
+        }).catch(() => {
+          // Fallback pour anciens mobiles
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+          document.body.removeChild(ta);
+          btn.classList.add('copied-flash');
+          setTimeout(() => btn.classList.remove('copied-flash'), 1200);
+        });
+      };
+
+      window.shareVerse = function(ref) {
+        const el = document.querySelector(`.arabic-authentic[data-verse-ref="${ref}"]`);
+        if (!el) return;
+        const arabic = el.textContent.trim();
+        const french = el.nextElementSibling?.textContent?.trim() || '';
+        const text = `${arabic}\n\n${french}\n\n— Coran ${ref} | NoorQuran`;
+        if (navigator.share) {
+          navigator.share({ title: `Coran ${ref}`, text }).catch(() => {});
+        } else {
+          // Fallback : copier + toast
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+      };
+
+      // ═══════════════════════════════════════════════════════
+      // RECITER MODAL
+      // ═══════════════════════════════════════════════════════
+      function initReciters() {
+        const chipsEl = document.getElementById('reciterChips');
+        chipsEl.innerHTML = '';
+
+        // Trigger compact
+        const trigger = document.createElement('div');
+        trigger.className = 'reciter-trigger';
+        trigger.id = 'reciterTrigger';
+        trigger.setAttribute('role', 'button');
+        trigger.setAttribute('tabindex', '0');
+        trigger.onclick = openReciterModal;
+        trigger.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') openReciterModal(); };
+        chipsEl.appendChild(trigger);
+        updateReciterTrigger();
+
+        // Cards in modal
+        const grid = document.getElementById('rpGrid');
+        grid.innerHTML = '';
+        RECITERS.forEach(r => {
+          const card = document.createElement('div');
+          card.className = `rp-card${r.id === currentReciter.id ? ' active' : ''}`;
+          card.dataset.id = r.id;
+          const typeClass = r.type === 'Éducative' ? 'edu' : 'art';
+          card.innerHTML = `
+            <div class="rp-avatar">${makeAvatarImg(r)}</div>
+            <div class="rp-card-info">
+              <div class="rp-card-name">${r.name}</div>
+              <div class="rp-card-country">${r.country}</div>
+            </div>
+            <span class="rp-card-type ${typeClass}">${r.type}</span>
+            <div class="rp-card-check"><i data-lucide="check"></i></div>
+          `;
+          card.onclick = () => selectReciter(r, card);
+          grid.appendChild(card);
+        });
+
+        document.getElementById('rpCount').textContent = RECITERS.length;
+
+        document.getElementById('rpOverlay').addEventListener('click', (e) => {
+          if (e.target.id === 'rpOverlay') closeReciterModal();
+        });
+        document.getElementById('rpClose').onclick = closeReciterModal;
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReciterModal(); });
+
+        document.getElementById('rpSearch').addEventListener('input', (e) => {
+          filterReciters(e.target.value);
+        });
+
+        lucide.createIcons();
+      }
+
+      function updateReciterTrigger() {
+        const trigger = document.getElementById('reciterTrigger');
+        if (!trigger) return;
+        const r = currentReciter;
+        const typeClass = r.type === 'Éducative' ? 'edu' : 'art';
+        trigger.innerHTML = `
+          <div class="rt-left">
+            <span class="rt-avatar">${makeAvatarImg(r)}</span>
+            <div class="rt-text">
+              <span class="rt-name">${r.name}</span>
+              <span class="rt-desc">${r.description}</span>
+            </div>
+          </div>
+          <div class="rt-right">
+            <span class="rt-badge ${typeClass}">${r.type}</span>
+            <i data-lucide="chevron-right" class="rt-chevron"></i>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+      function openReciterModal() {
+        const overlay = document.getElementById('rpOverlay');
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+          document.getElementById('rpClose')?.focus({ preventScroll: true });
+          const activeCard = document.querySelector('.rp-card.active');
+          if (activeCard) activeCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }, 400);
+      }
+
+      function closeReciterModal() {
+        const trigger = document.querySelector('.reciter-trigger');
+        if (trigger) trigger.focus({ preventScroll: true });
+        const overlay = document.getElementById('rpOverlay');
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      function selectReciter(reciter, card) {
+        if (currentReciter.id === reciter.id) { closeReciterModal(); return; }
+        document.querySelector('.rp-card.active')?.classList.remove('active');
+        card.classList.add('active');
+        currentReciter = reciter;
+        updateReciterTrigger();
+        closeReciterModal();
+      }
+
+      function filterReciters(query) {
+        const q = query.toLowerCase().trim();
+        document.getElementById('rpGrid').querySelectorAll('.rp-card').forEach(card => {
+          const r = RECITERS.find(x => x.id === card.dataset.id);
+          if (!r) return;
+          card.style.display = (!q || r.name.toLowerCase().includes(q) || r.country.toLowerCase().includes(q)) ? '' : 'none';
+        });
+      }
+
+      // Theme management
+      const THEME_ICONS = { light: 'sun', dark: 'moon' };
+      let currentTheme = (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          return saved === 'light' || saved === 'dark' ? saved : 'dark';
+        } catch {
+          return 'dark';
+        }
+      })();
+      function setTheme(theme) {
+        const root = document.documentElement;
+        if (theme === 'light') root.setAttribute('data-theme', 'light');
+        else root.removeAttribute('data-theme');
+        root.style.colorScheme = theme;
+        const cs = document.querySelector('meta[name="color-scheme"]');
+        if (cs) cs.content = theme === 'light' ? 'light dark' : 'dark light';
+        try { localStorage.setItem('theme', theme); } catch {}
+        currentTheme = theme;
+        const iconElem = document.querySelector('#themeBtn i');
+        if (iconElem) {
+          iconElem.setAttribute('data-lucide', THEME_ICONS[theme]);
+          lucide.createIcons();
+        }
+      }
+      window.toggleTheme = function() {
+        const next = currentTheme === 'light' ? 'dark' : 'light';
+        setTheme(next);
+      };
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        setTheme(currentTheme);
+
+        // Contrôle taille police arabe — AVANT les await pour répondre immédiatement
+        const LS_FS = 'nq_arabic_fs';
+        const FS_MIN = 1.1, FS_MAX = 2.4, FS_STEP = 0.1;
+        let arabicFs = parseFloat(localStorage.getItem(LS_FS)) || 1.5;
+        function applyFs(v) {
+          arabicFs = Math.min(FS_MAX, Math.max(FS_MIN, v));
+          document.documentElement.style.setProperty('--arabic-font-size', arabicFs.toFixed(1) + 'rem');
+          const disp = document.getElementById('fsDisplay');
+          if (disp) disp.textContent = arabicFs.toFixed(1);
+          localStorage.setItem(LS_FS, arabicFs);
+        }
+        applyFs(arabicFs);
+        document.getElementById('fsGrow')?.addEventListener('click', () => applyFs(arabicFs + FS_STEP));
+        document.getElementById('fsShrink')?.addEventListener('click', () => applyFs(arabicFs - FS_STEP));
+
+        // Hamburger — AVANT les await pour répondre immédiatement
+        const hamburger = document.getElementById('hamburgerBtn');
+        const navLinks  = document.getElementById('navbarLinks');
+        if (hamburger && navLinks) {
+          hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navLinks.classList.toggle('open');
+            const icon = hamburger.querySelector('i');
+            if (icon) {
+              icon.setAttribute('data-lucide', navLinks.classList.contains('open') ? 'x' : 'menu');
+              lucide.createIcons();
+            }
+          });
+          navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+              navLinks.classList.remove('open');
+              const icon = hamburger.querySelector('i');
+              if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+            });
+          });
+          document.addEventListener('click', (e) => {
+            if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
+              navLinks.classList.remove('open');
+              const icon = hamburger.querySelector('i');
+              if (icon) { icon.setAttribute('data-lucide', 'menu'); lucide.createIcons(); }
+            }
+          });
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const surahParam = parseInt(urlParams.get('surah'));
+        if (surahParam >= 1 && surahParam <= 114) currentSurah = surahParam;
+        initReciters();
+        await loadSurahList();
+        await loadSurah(currentSurah);
+        lucide.createIcons();
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js').then(reg => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+        }).catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!refreshing) { refreshing = true; window.location.reload(); }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

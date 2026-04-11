@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <script>!function(){var v='13';if(localStorage.getItem('nq_v')!==v){if('caches'in window)caches.keys().then(function(k){k.forEach(function(c){caches.delete(c)})});if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(w){w.unregister()})});localStorage.setItem('nq_v',v);setTimeout(function(){location.reload(true)},300);return}}()</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="NoorQuran — Liste des 114 sourates du Saint Coran.">
+  <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NoorQuran">
+  <title>NoorQuran — Sourates</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="/noorquran_blue_icon_192.png">
+  <link rel="icon" href="noorquran_blue_icon_192.png">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/amiri-quran-uthmani.woff2" as="font" type="font/woff2" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="color-scheme" content="dark light">
+  <link rel="stylesheet" href="css/noor.css?v=13">
+  <script>if('fonts'in document){const f=new FontFace('Amiri Quran',"url('fonts/amiri-quran-uthmani.woff2') format('woff2'),url('fonts/amiri-quran.ttf') format('truetype')",{unicodeRange:'U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC',display:'swap'});f.load().then(ff=>document.fonts.add(ff)).catch(()=>{});}</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div class="navbar">
+    <a href="index.html" class="navbar-logo">
+      <img src="logo.png" alt="NoorQuran">
+      <span>NoorQuran</span>
+    </a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+      <i data-lucide="menu"></i>
+    </button>
+    <div class="navbar-links" id="navbarLinks">
+      <a href="index.html">Accueil</a>
+      <a href="sourates.html" class="active">Sourates</a>
+      <a href="dhikr.html">Dhikr</a>
+      <a href="lire-sourate.html">Lire</a>
+      <a href="lecture.html">Écoute</a>
+      <a href="prieres.html">Prières</a>
+    </div>
+    <div class="navbar-actions">
+      <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" aria-label="Changer le thème">
+        <i data-lucide="moon"></i>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <div class="page-wrap">
+      <div class="page-heading">
+        <h1>Les Sourates du Coran</h1>
+        <p>114 sourates · 6236 versets</p>
+      </div>
+      <div class="stats" style="display: flex; gap: var(--space-4); justify-content: center; margin-bottom: var(--space-6);">
+        <div class="stat-card"><div class="stat-number">114</div><div class="stat-label">Sourates</div></div>
+        <div class="stat-card"><div class="stat-number">6236</div><div class="stat-label">Versets</div></div>
+      </div>
+      <div class="search">
+        <span class="search-icon"><i data-lucide="search"></i></span>
+        <input type="text" id="searchInput" placeholder="Rechercher par nom, numéro ou description...">
+      </div>
+      <div class="grid" id="souratesList"></div>
+    </div>
+  </main>
+
+  <footer>© 2026 Falilou Diouf · NoorQuran</footer>
+
+  <script>
+    const souratesData = [
+      {
+        number: 1, 
+        name: "الفاتحة", 
+        englishName: "Al-Fatiha", 
+        frName: "L'Ouverture", 
+        ayahs: 7, 
+        revelationType: "Meccan", 
+        desc: "La sourate d'ouverture, récitée dans chaque prière. Elle est considérée comme l'essence même du Coran."
+      },
+      {
+        number: 2,
+        name: "البقرة",
+        englishName: "Al-Baqarah",
+        frName: "La Vache",
+        ayahs: 286,
+        revelationType: "Medinan",
+        desc: "La plus longue sourate du Coran, abordant de nombreux sujets, y compris la foi, la loi et la guidance."
+      },
+      {
+        number: 3,
+        name: "آل عمران",
+        englishName: "Al-Imran",
+        frName: "La Famille d'Imran",
+        ayahs: 200,
+        revelationType: "Medinan",
+        desc: "Cette sourate traite de divers sujets, y compris la foi, la famille et la communauté."
+      },
+      {
+        number: 4,
+        name: "النساء",
+        englishName: "An-Nisa",
+        frName: "Les Femmes",
+        ayahs: 176,
+        revelationType: "Medinan",
+        desc: "Cette sourate traite des droits des femmes, de la famille et des questions sociales."
+      },
+      {
+        number: 5,
+        name: "المائدة",
+        englishName: "Al-Ma'idah",
+        frName: "La Table Servie",
+        ayahs: 120,
+        revelationType: "Medinan",
+        desc: "Cette sourate aborde des thèmes liés à la loi, à la nourriture et aux relations intercommunautaires."
+      },
+      {
+        number: 6,
+        name: "الأنعام",
+        englishName: "Al-An'am",
+        frName: "Les Bestiaux",
+        ayahs: 165,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite de la foi, de la création et des signes de Dieu dans l'univers."
+      },
+      {
+        number: 7,
+        name: "الأنفال",
+        englishName: "Al-Anfal",
+        frName: "Le Butin",
+        ayahs: 75,
+        revelationType: "Medinan",
+        desc: "Cette sourate traite des questions de guerre, de paix et de la communauté musulmane."
+      },
+      {
+        number: 8,
+        name: "التوبة",
+        englishName: "At-Tawbah",
+        frName: "Le Repentir",
+        ayahs: 129,
+        revelationType: "Medinan",
+        desc: "Cette sourate aborde des thèmes de repentance, de foi et de la communauté musulmane."
+      },
+      {
+        number: 9,
+        name: "براءة",
+        englishName: "At-Tawbah",
+        frName: "Le Repentir",
+        ayahs: 129,
+        revelationType: "Medinan",
+        desc: "Cette sourate aborde des thèmes de repentance, de foi et de la communauté musulmane."
+      },
+      {
+        number: 10,
+        name: "يونس",
+        englishName: "Yunus",
+        frName: "Jonas",
+        ayahs: 109,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite de la mission de Jonas et de la foi en Dieu."
+      },
+      {
+        number: 11,
+        name: "هود",
+        englishName: "Hud",
+        frName: "Hud",
+        ayahs: 123,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite des histoires des prophètes et de la foi en Dieu."
+      },
+      {
+        number: 12,
+        name: "يوسف",
+        englishName: "Yusuf",
+        frName: "Joseph",
+        ayahs: 111,
+        revelationType: "Meccan",
+        desc: "Cette sourate raconte l'histoire de Joseph et sa patience face à l'adversité."
+      },
+      {
+        number: 13,
+        name: "الرعد",
+        englishName: "Ar-Ra'd",
+        frName: "Le Tonnerre",
+        ayahs: 43,
+        revelationType: "Medinan",
+        desc: "Cette sourate aborde la puissance de Dieu et les signes de sa création."
+      },
+      {
+        number: 14,
+        name: "إبراهيم",
+        englishName: "Ibrahim",
+        frName: "Abraham",
+        ayahs: 52,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite de la foi d'Abraham et de son appel à l'unicité de Dieu."
+      },
+      {
+        number: 15,
+        name: "الحجر",
+        englishName: "Al-Hijr",
+        frName: "La Pierre",
+        ayahs: 99,
+        revelationType: "Meccan",
+        desc: "Cette sourate aborde les histoires des prophètes et les conséquences du rejet de leur message."
+      },
+      {
+        number: 16,
+        name: "المعراج",
+        englishName: "Al-Mi'raj",
+        frName: "L'Ascension",
+        ayahs: 19,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite de l'ascension du Prophète Muhammad et des signes de Dieu."
+      },
+      {
+        number: 17,
+        name: "الإسراء",
+        englishName: "Al-Isra",
+        frName: "L'Ascension",
+        ayahs: 111,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite du voyage nocturne du Prophète Muhammad et des signes de Dieu."
+      },
+      {
+        number: 18,
+        name: "الكهف",
+        englishName: "Al-Kahf",
+        frName: "La Caverne",
+        ayahs: 110,
+        revelationType: "Meccan",
+        desc: "Cette sourate aborde des thèmes de foi, de patience et de la quête de la vérité."
+      },
+      {
+        number: 19,
+        name: "مريم",
+        englishName: "Maryam",
+        frName: "Marie",
+        ayahs: 98,
+        revelationType: "Meccan",
+        desc: "Cette sourate raconte l'histoire de Marie et de la naissance miraculeuse de Jésus."
+      },
+      {
+        number: 20,
+        name: "طه",
+        englishName: "Ta-Ha",
+        frName: "Ta-Ha",
+        ayahs: 135,
+        revelationType: "Meccan",
+        desc: "Cette sourate traite de la mission de Moïse et de la foi en Dieu."
+      },
+      {
+        number: 21,
+        name: "الأنبياء",
+        englishName: "Al-Anbiya",
+        frName: "Les Prophètes",
+        ayahs: 112,
+        revelationType: "Meccan",
+        desc: "Cette sourate évoque plusieurs prophètes et insiste sur l’unicité de Dieu."
+      },
+      {
+        number: 22,
+        name: "الحج",
+        englishName: "Al-Hajj",
+        frName: "Le Pèlerinage",
+        ayahs: 78,
+        revelationType: "Medinan",
+        desc: "Elle traite du pèlerinage, du jugement dernier et de l’obéissance à Dieu."
+      },
+      {
+        number: 23,
+        name: "المؤمنون",
+        englishName: "Al-Mu’minun",
+        frName: "Les Croyants",
+        ayahs: 118,
+        revelationType: "Meccan",
+        desc: "Elle décrit les qualités des vrais croyants et parle de Noé, Moïse et d’autres prophètes."
+      },
+      {
+        number: 24,
+        name: "النور",
+        englishName: "An-Nur",
+        frName: "La Lumière",
+        ayahs: 64,
+        revelationType: "Medinan",
+        desc: "Elle aborde les règles de moralité, la pudeur, et la métaphore de la lumière divine."
+      },
+      {
+        number: 25,
+        name: "الفرقان",
+        englishName: "Al-Furqan",
+        frName: "Le Discernement",
+        ayahs: 77,
+        revelationType: "Meccan",
+        desc: "Cette sourate met en avant la différence entre vérité et mensonge et décrit les serviteurs du Miséricordieux."
+      },
+      {
+        number: 26,
+        name: "الشعراء",
+        englishName: "Ash-Shu‘ara",
+        frName: "Les Poètes",
+        ayahs: 227,
+        revelationType: "Meccan",
+        desc: "Elle raconte l’histoire de plusieurs prophètes et met en garde contre le rejet du message divin."
+      },
+      {
+        number: 27,
+        name: "النمل",
+        englishName: "An-Naml",
+        frName: "Les Fourmis",
+        ayahs: 93,
+        revelationType: "Meccan",
+        desc: "Elle relate les récits de Salomon, de la reine de Saba et de Moïse."
+      },
+      {
+        number: 28,
+        name: "القصص",
+        englishName: "Al-Qasas",
+        frName: "Les Récits",
+        ayahs: 88,
+        revelationType: "Meccan",
+        desc: "Cette sourate raconte la vie de Moïse et met en avant la providence divine."
+      },
+      {
+        number: 29,
+        name: "العنكبوت",
+        englishName: "Al-‘Ankabut",
+        frName: "L’Araignée",
+        ayahs: 69,
+        revelationType: "Meccan",
+        desc: "Elle insiste sur l’épreuve de la foi et compare les faux dieux à une fragile toile d’araignée."
+      },
+      {
+        number: 30,
+        name: "الروم",
+        englishName: "Ar-Rum",
+        frName: "Les Romains",
+        ayahs: 60,
+        revelationType: "Meccan",
+        desc: "Cette sourate annonce la victoire des Byzantins et évoque les signes de Dieu dans la nature."
+      },
+      {
+        number: 31,
+        name: "لقمان",
+        englishName: "Luqman",
+        frName: "Luqman",
+        ayahs: 34,
+        revelationType: "Meccan",
+        desc: "Cette sourate contient les conseils de Luqman à son fils et insiste sur la reconnaissance envers Dieu."
+      },
+      {
+        number: 32,
+        name: "السجدة",
+        englishName: "As-Sajda",
+        frName: "La Prosternation",
+        ayahs: 30,
+        revelationType: "Meccan",
+        desc: "Elle traite de la création, de la révélation et du Jour du Jugement."
+      },
+      {
+        number: 33,
+        name: "الأحزاب",
+        englishName: "Al-Ahzab",
+        frName: "Les Coalisés",
+        ayahs: 73,
+        revelationType: "Medinan",
+        desc: "Elle parle de la bataille des Coalisés, des règles sociales et du statut du Prophète."
+      },
+      {
+        number: 34,
+        name: "سبإ",
+        englishName: "Saba",
+        frName: "Saba",
+        ayahs: 54,
+        revelationType: "Meccan",
+        desc: "Elle rappelle la gratitude envers Dieu à travers l’histoire du peuple de Saba."
+      },
+      {
+        number: 35,
+        name: "فاطر",
+        englishName: "Fatir",
+        frName: "Le Créateur",
+        ayahs: 45,
+        revelationType: "Meccan",
+        desc: "Cette sourate met en avant la création divine et les signes de la puissance de Dieu."
+      },
+      {
+        number: 36,
+        name: "يس",
+        englishName: "Ya-Sin",
+        frName: "Ya-Sin",
+        ayahs: 83,
+        revelationType: "Meccan",
+        desc: "Considérée comme le cœur du Coran, elle insiste sur le message prophétique et la résurrection."
+      },
+      {
+        number: 37,
+        name: "الصافات",
+        englishName: "As-Saffat",
+        frName: "Les Rangés",
+        ayahs: 182,
+        revelationType: "Meccan",
+        desc: "Elle décrit les anges rangés en adoration et relate les histoires de plusieurs prophètes."
+      },
+      {
+        number: 38,
+        name: "ص",
+        englishName: "Sad",
+        frName: "Sad",
+        ayahs: 88,
+        revelationType: "Meccan",
+        desc: "Cette sourate rappelle l’épreuve de David, Salomon et Job, et insiste sur le rappel du Coran."
+      },
+      {
+        number: 39,
+        name: "الزمر",
+        englishName: "Az-Zumar",
+        frName: "Les Groupes",
+        ayahs: 75,
+        revelationType: "Meccan",
+        desc: "Elle traite du monothéisme, du pardon de Dieu et de la récompense des croyants."
+      },
+      {
+        number: 40,
+        name: "غافر",
+        englishName: "Ghafir",
+        frName: "Le Pardonneur",
+        ayahs: 85,
+        revelationType: "Meccan",
+        desc: "Elle insiste sur la miséricorde divine et relate l’histoire de Pharaon et du croyant de sa famille."
+      },
+      {
+        number: 41,
+        name: "فصلت",
+        englishName: "Fussilat",
+        frName: "Les Versets Détaillés",
+        ayahs: 54,
+        revelationType: "Meccan",
+        desc: "Elle met en évidence la clarté du Coran et les signes de Dieu dans la création."
+      },
+{
+        number: 42,
+        name: "الشورى",
+        englishName: "Ash-Shura",
+        frName: "La Consultation",
+        ayahs: 53,
+        revelationType: "Meccan",
+        desc: "Elle évoque l’unicité divine et l’importance de la consultation entre croyants."
+      },
+{
+        number: 43,
+        name: "الزخرف",
+        englishName: "Az-Zukhruf",
+        frName: "L’Ornement",
+        ayahs: 89,
+        revelationType: "Meccan",
+        desc: "Elle dénonce l’attachement aux richesses et rappelle la mission du Prophète."
+      },
+{
+        number: 44,
+        name: "الدخان",
+        englishName: "Ad-Dukhan",
+        frName: "La Fumée",
+        ayahs: 59,
+        revelationType: "Meccan",
+        desc: "Elle parle des signes de la fin des temps et de la récompense des croyants."
+      },
+{
+        number: 45,
+        name: "الجاثية",
+        englishName: "Al-Jathiya",
+        frName: "L’Agenouillée",
+        ayahs: 37,
+        revelationType: "Meccan",
+        desc: "Cette sourate insiste sur la méditation des signes de Dieu et la responsabilité humaine."
+      },
+{
+        number: 46,
+        name: "الأحقاف",
+        englishName: "Al-Ahqaf",
+        frName: "Les Dunes",
+        ayahs: 35,
+        revelationType: "Meccan",
+        desc: "Elle évoque le peuple de ‘Ad, la mission de Moïse et le témoignage des djinns."
+      },
+{
+        number: 47,
+        name: "محمد",
+        englishName: "Muhammad",
+        frName: "Muhammad",
+        ayahs: 38,
+        revelationType: "Medinan",
+        desc: "Elle traite du combat, de la foi et de la rétribution dans l’au-delà."
+      },
+{
+        number: 48,
+        name: "الفتح",
+        englishName: "Al-Fath",
+        frName: "La Victoire Éclatante",
+        ayahs: 29,
+        revelationType: "Medinan",
+        desc: "Elle annonce la victoire des croyants et confirme la mission du Prophète."
+      },
+{
+        number: 49,
+        name: "الحجرات",
+        englishName: "Al-Hujurat",
+        frName: "Les Appartements",
+        ayahs: 18,
+        revelationType: "Medinan",
+        desc: "Cette sourate aborde les règles de respect, de fraternité et de bonne conduite."
+      },
+{
+        number: 50,
+        name: "ق",
+        englishName: "Qaf",
+        frName: "Qaf",
+        ayahs: 45,
+        revelationType: "Meccan",
+        desc: "Elle met l’accent sur la résurrection et le rappel constant du Coran."
+      },
+{
+        number: 51,
+        name: "الذاريات",
+        englishName: "Adh-Dhariyat",
+        frName: "Qui Éparpillent",
+        ayahs: 60,
+        revelationType: "Meccan",
+        desc: "Elle évoque la puissance divine et les récits de plusieurs prophètes."
+      },
+{
+        number: 52,
+        name: "الطور",
+        englishName: "At-Tur",
+        frName: "Le Mont",
+        ayahs: 49,
+        revelationType: "Meccan",
+        desc: "Elle décrit le destin des impies et la récompense des croyants au paradis."
+      },
+{
+        number: 53,
+        name: "النجم",
+        englishName: "An-Najm",
+        frName: "L’Étoile",
+        ayahs: 62,
+        revelationType: "Meccan",
+        desc: "Elle affirme la véracité de la révélation et condamne l’idolâtrie."
+      },
+{
+        number: 54,
+        name: "القمر",
+        englishName: "Al-Qamar",
+        frName: "La Lune",
+        ayahs: 55,
+        revelationType: "Meccan",
+        desc: "Cette sourate rappelle les anciens peuples détruits pour leur rejet des prophètes."
+      },
+{
+        number: 55,
+        name: "الرحمن",
+        englishName: "Ar-Rahman",
+        frName: "Le Tout Miséricordieux",
+        ayahs: 78,
+        revelationType: "Medinan",
+        desc: "Elle énumère les bienfaits de Dieu et répète la question : « Lequel des bienfaits de votre Seigneur nierez-vous ? »"
+      },
+{
+        number: 56,
+        name: "الواقعة",
+        englishName: "Al-Waqi‘a",
+        frName: "L’Événement",
+        ayahs: 96,
+        revelationType: "Meccan",
+        desc: "Elle décrit les événements de la fin du monde et la rétribution des croyants et des impies."
+      },
+{
+        number: 57,
+        name: "الحديد",
+        englishName: "Al-Hadid",
+        frName: "Le Fer",
+        ayahs: 29,
+        revelationType: "Medinan",
+        desc: "Elle insiste sur l’importance de la foi, de la charité et du détachement des biens terrestres."
+      },
+{
+        number: 58,
+        name: "المجادلة",
+        englishName: "Al-Mujadila",
+        frName: "La Discussion",
+        ayahs: 22,
+        revelationType: "Medinan",
+        desc: "Elle aborde des questions sociales et met en garde contre l’alliance avec les ennemis de Dieu."
+      },
+{
+        number: 59,
+        name: "الحشر",
+        englishName: "Al-Hashr",
+        frName: "L’Exode",
+        ayahs: 24,
+        revelationType: "Medinan",
+        desc: "Elle parle de l’exil des Banû Nadir et met en avant la grandeur des noms divins."
+      },
+{
+        number: 60,
+        name: "الممتحنة",
+        englishName: "Al-Mumtahina",
+        frName: "L’Éprouvée",
+        ayahs: 13,
+        revelationType: "Medinan",
+        desc: "Elle évoque les règles concernant les alliances et l’attitude envers les non-croyants."
+      },
+{
+        number: 61,
+        name: "الصف",
+        englishName: "As-Saff",
+        frName: "Le Rang",
+        ayahs: 14,
+        revelationType: "Medinan",
+        desc: "Cette sourate appelle à l’unité des croyants et à la sincérité dans le combat pour Dieu."
+      },
+{
+        number: 62,
+        name: "الجمعة",
+        englishName: "Al-Jumu‘a",
+        frName: "Le Vendredi",
+        ayahs: 11,
+        revelationType: "Medinan",
+        desc: "Elle parle de l’importance de la prière du vendredi et de l’obéissance à Dieu."
+      },
+{
+        number: 63,
+        name: "المنافقون",
+        englishName: "Al-Munafiqun",
+        frName: "Les Hypocrites",
+        ayahs: 11,
+        revelationType: "Medinan",
+        desc: "Elle dénonce l’hypocrisie et appelle à la sincérité dans la foi."
+      },
+{
+        number: 64,
+        name: "التغابن",
+        englishName: "At-Taghabun",
+        frName: "La Grande Perte",
+        ayahs: 18,
+        revelationType: "Medinan",
+        desc: "Elle rappelle la résurrection et encourage à la confiance en Dieu malgré les épreuves."
+      },
+{
+        number: 65,
+        name: "الطلاق",
+        englishName: "At-Talaq",
+        frName: "Le Divorce",
+        ayahs: 12,
+        revelationType: "Medinan",
+        desc: "Elle fixe les règles du divorce et insiste sur la crainte de Dieu."
+      },
+{
+        number: 66,
+        name: "التحريم",
+        englishName: "At-Tahrim",
+        frName: "L’Interdiction",
+        ayahs: 12,
+        revelationType: "Medinan",
+        desc: "Elle évoque certains événements dans la maison du Prophète et exhorte à la repentance."
+      },
+{
+        number: 67,
+        name: "الملك",
+        englishName: "Al-Mulk",
+        frName: "La Royauté",
+        ayahs: 30,
+        revelationType: "Meccan",
+        desc: "Elle insiste sur la souveraineté de Dieu et la contemplation de la création."
+      },
+{
+        number: 68,
+        name: "القلم",
+        englishName: "Al-Qalam",
+        frName: "La Plume",
+        ayahs: 52,
+        revelationType: "Meccan",
+        desc: "Elle défend le Prophète contre les accusations et rappelle l’histoire de l’homme au jardin."
+      },
+{
+        number: 69,
+        name: "الحاقة",
+        englishName: "Al-Haqqa",
+        frName: "L’Inevitable",
+        ayahs: 52,
+        revelationType: "Meccan",
+        desc: "Elle décrit les événements inévitables du Jour du Jugement."
+      },
+{
+        number: 70,
+        name: "المعارج",
+        englishName: "Al-Ma‘arij",
+        frName: "Les Voies d’Ascension",
+        ayahs: 44,
+        revelationType: "Meccan",
+        desc: "Elle parle du Jugement dernier et des qualités des croyants patients."
+      },
+{
+        number: 71,
+        name: "نوح",
+        englishName: "Nuh",
+        frName: "Noé",
+        ayahs: 28,
+        revelationType: "Meccan",
+        desc: "Elle raconte la prédication de Noé et la réaction de son peuple."
+      },
+{
+        number: 72,
+        name: "الجن",
+        englishName: "Al-Jinn",
+        frName: "Les Djinns",
+        ayahs: 28,
+        revelationType: "Meccan",
+        desc: "Elle rapporte le témoignage des djinns qui écoutent le Coran et reconnaissent la vérité."
+      },
+{
+        number: 73,
+        name: "المزمل",
+        englishName: "Al-Muzzammil",
+        frName: "L’Enveloppé",
+        ayahs: 20,
+        revelationType: "Meccan",
+        desc: "Elle exhorte le Prophète à la prière nocturne et à la patience."
+      },
+      {
+        number: 74,
+        name: "المدثر",
+        englishName: "Al-Muddaththir",
+        frName: "Le Revêtu d’un Manteau",
+        ayahs: 56,
+        revelationType: "Meccan",
+        desc: "Elle appelle le Prophète à avertir et décrit les peines de l’Enfer."
+      },
+      {
+        number: 75,
+        name: "القيامة",
+        englishName: "Al-Qiyama",
+        frName: "La Résurrection",
+        ayahs: 40,
+        revelationType: "Meccan",
+        desc: "Elle insiste sur la certitude de la résurrection et du jugement."
+      },
+      {
+        number: 76,
+        name: "الإنسان",
+        englishName: "Al-Insan",
+        frName: "L’Homme",
+        ayahs: 31,
+        revelationType: "Medinan",
+        desc: "Elle évoque la création de l’homme et la récompense des justes."
+      },
+      {
+        number: 77,
+        name: "المرسلات",
+        englishName: "Al-Mursalat",
+        frName: "Les Envoyés",
+        ayahs: 50,
+        revelationType: "Meccan",
+        desc: "Elle décrit les signes de la fin des temps et la destinée des mécréants."
+      },
+      {
+        number: 78,
+        name: "النبأ",
+        englishName: "An-Naba",
+        frName: "La Nouvelle",
+        ayahs: 40,
+        revelationType: "Meccan",
+        desc: "Elle évoque la résurrection et la rétribution de chacun."
+      },
+      {
+        number: 79,
+        name: "النازعات",
+        englishName: "An-Nazi‘at",
+        frName: "Les Anges qui Arrachent",
+        ayahs: 46,
+        revelationType: "Meccan",
+        desc: "Elle décrit les anges, la fin du monde et l’histoire de Moïse avec Pharaon."
+      },
+      {
+        number: 80,
+        name: "عبس",
+        englishName: "‘Abasa",
+        frName: "Il s’est Renfrogné",
+        ayahs: 42,
+        revelationType: "Meccan",
+        desc: "Elle rappelle la priorité donnée à l’enseignement aux croyants sincères."
+      },
+      {
+        number: 81,
+        name: "التكوير",
+        englishName: "At-Takwir",
+        frName: "L’Obscurcissement",
+        ayahs: 29,
+        revelationType: "Meccan",
+        desc: "Elle décrit les bouleversements cosmiques de la fin des temps."
+      },
+      {
+        number: 82,
+        name: "الإنفطار",
+        englishName: "Al-Infitar",
+        frName: "La Fente",
+        ayahs: 19,
+        revelationType: "Meccan",
+        desc: "Elle décrit le jugement final et l’enregistrement des actions humaines."
+      },
+      {
+        number: 83,
+        name: "المطففين",
+        englishName: "Al-Mutaffifin",
+        frName: "Les Fraudeurs",
+        ayahs: 36,
+        revelationType: "Meccan",
+        desc: "Elle condamne la fraude et décrit la récompense des pieux et le châtiment des pervers."
+      },
+      {
+        number: 84,
+        name: "الإنشقاق",
+        englishName: "Al-Inshiqaq",
+        frName: "La Déchirure",
+        ayahs: 25,
+        revelationType: "Meccan",
+        desc: "Elle décrit la séparation de la terre et du ciel lors de la fin du monde."
+      },
+      {
+        number: 85,
+        name: "البروج",
+        englishName: "Al-Buruj",
+        frName: "Les Constellations",
+        ayahs: 22,
+        revelationType: "Meccan",
+        desc: "Elle relate l’histoire des croyants persécutés et affirme la souveraineté de Dieu."
+      },
+      {
+        number: 86,
+        name: "الطارق",
+        englishName: "At-Tariq",
+        frName: "L’Astre Nocturne",
+        ayahs: 17,
+        revelationType: "Meccan",
+        desc: "Elle parle de la résurrection et du rôle des anges gardiens."
+      },
+      {
+        number: 87,
+        name: "الأعلى",
+        englishName: "Al-A‘la",
+        frName: "Le Très-Haut",
+        ayahs: 19,
+        revelationType: "Meccan",
+        desc: "Elle glorifie Dieu et rappelle la mission prophétique."
+      },
+      {
+        number: 88,
+        name: "الغاشية",
+        englishName: "Al-Ghashiya",
+        frName: "L’Enveloppante",
+        ayahs: 26,
+        revelationType: "Meccan",
+        desc: "Elle décrit les états des damnés et des bienheureux au Jour du Jugement."
+      },
+      {
+        number: 89,
+        name: "الفجر",
+        englishName: "Al-Fajr",
+        frName: "L’Aube",
+        ayahs: 30,
+        revelationType: "Meccan",
+        desc: "Elle rappelle la destruction des peuples anciens et le sort des croyants."
+      },
+      {
+        number: 90,
+        name: "البلد",
+        englishName: "Al-Balad",
+        frName: "La Cité",
+        ayahs: 20,
+        revelationType: "Meccan",
+        desc: "Elle met en avant les épreuves de la vie et le chemin de la vertu."
+      },
+      {
+        number: 91,
+        name: "الشمس",
+        englishName: "Ash-Shams",
+        frName: "Le Soleil",
+        ayahs: 15,
+        revelationType: "Meccan",
+        desc: "Elle souligne l’importance de purifier l’âme et rappelle le peuple de Thamud."
+      },
+      {
+        number: 92,
+        name: "الليل",
+        englishName: "Al-Layl",
+        frName: "La Nuit",
+        ayahs: 21,
+        revelationType: "Meccan",
+        desc: "Elle oppose les comportements des généreux et des avares."
+      },
+      {
+        number: 93,
+        name: "الضحى",
+        englishName: "Ad-Duha",
+        frName: "Le Jour Montant",
+        ayahs: 11,
+        revelationType: "Meccan",
+        desc: "Elle réconforte le Prophète en rappelant la bienveillance divine."
+      },
+      {
+        number: 94,
+        name: "الشرح",
+        englishName: "Ash-Sharh",
+        frName: "L’Ouverture",
+        ayahs: 8,
+        revelationType: "Meccan",
+        desc: "Elle rappelle les faveurs accordées au Prophète et l’appelle à persévérer."
+      },
+      {
+        number: 95,
+        name: "التين",
+        englishName: "At-Tin",
+        frName: "Le Figuier",
+        ayahs: 8,
+        revelationType: "Meccan",
+        desc: "Elle évoque la dignité de l’homme et le jugement dernier."
+      },
+{
+        number: 96,
+        name: "العلق",
+        englishName: "Al-‘Alaq",
+        frName: "L’Adhérence",
+        ayahs: 19,
+        revelationType: "Meccan",
+        desc: "Elle contient les premiers versets révélés et appelle à la lecture au nom de Dieu."
+      },
+{
+        number: 97,
+        name: "القدر",
+        englishName: "Al-Qadr",
+        frName: "La Destinée",
+        ayahs: 5,
+        revelationType: "Meccan",
+        desc: "Elle met en valeur la Nuit du Destin, meilleure que mille mois."
+      },
+{
+        number: 98,
+        name: "البينة",
+        englishName: "Al-Bayyina",
+        frName: "La Preuve",
+        ayahs: 8,
+        revelationType: "Medinan",
+        desc: "Elle insiste sur la venue de la preuve claire et sur la séparation entre croyants et mécréants."
+      },
+{
+        number: 99,
+        name: "الزلزلة",
+        englishName: "Az-Zalzala",
+        frName: "La Secousse",
+        ayahs: 8,
+        revelationType: "Medinan",
+        desc: "Elle décrit le tremblement de terre du Jour du Jugement."
+      },
+{
+        number: 100,
+        name: "العاديات",
+        englishName: "Al-‘Adiyat",
+        frName: "Les Coursiers",
+        ayahs: 11,
+        revelationType: "Meccan",
+        desc: "Elle décrit les chevaux de guerre et l’ingratitude de l’homme."
+      },
+{
+        number: 101,
+        name: "القارعة",
+        englishName: "Al-Qari‘a",
+        frName: "Le Fracas",
+        ayahs: 11,
+        revelationType: "Meccan",
+        desc: "Elle décrit le cataclysme du Jour du Jugement."
+      },
+{
+        number: 102,
+        name: "التكاثر",
+        englishName: "At-Takathur",
+        frName: "La Course aux Richesses",
+        ayahs: 8,
+        revelationType: "Meccan",
+        desc: "Elle met en garde contre l’avidité et rappelle la reddition des comptes."
+      },
+{
+        number: 103,
+        name: "العصر",
+        englishName: "Al-‘Asr",
+        frName: "Le Temps",
+        ayahs: 3,
+        revelationType: "Meccan",
+        desc: "Elle insiste sur la valeur du temps et les qualités menant au salut."
+      },
+{
+        number: 104,
+        name: "الهمزة",
+        englishName: "Al-Humaza",
+        frName: "Les Calomniateurs",
+        ayahs: 9,
+        revelationType: "Meccan",
+        desc: "Elle condamne la calomnie et l’accumulation des richesses."
+      },
+{
+        number: 105,
+        name: "الفيل",
+        englishName: "Al-Fil",
+        frName: "L’Éléphant",
+        ayahs: 5,
+        revelationType: "Meccan",
+        desc: "Elle rappelle la destruction de l’armée de l’éléphant venue attaquer la Kaaba."
+      },
+{
+        number: 106,
+        name: "قريش",
+        englishName: "Quraish",
+        frName: "Les Quraysh",
+        ayahs: 4,
+        revelationType: "Meccan",
+        desc: "Elle invite les Quraysh à adorer le Seigneur de la Kaaba."
+      },
+{
+        number: 107,
+        name: "الماعون",
+        englishName: "Al-Ma‘un",
+        frName: "L’Ustensile",
+        ayahs: 7,
+        revelationType: "Meccan",
+        desc: "Elle critique ceux qui négligent la prière et refusent l’aide aux nécessiteux."
+      },
+{
+        number: 108,
+        name: "الكوثر",
+        englishName: "Al-Kawthar",
+        frName: "L’Abondance",
+        ayahs: 3,
+        revelationType: "Meccan",
+        desc: "Elle promet au Prophète une grande abondance et appelle à la prière."
+      },
+{
+        number: 109,
+        name: "الكافرون",
+        englishName: "Al-Kafirun",
+        frName: "Les Mécréants",
+        ayahs: 6,
+        revelationType: "Meccan",
+        desc: "Elle affirme la séparation entre la foi des croyants et le rejet des mécréants."
+      },
+{
+        number: 110,
+        name: "النصر",
+        englishName: "An-Nasr",
+        frName: "Le Secours",
+        ayahs: 3,
+        revelationType: "Medinan",
+        desc: "Elle annonce la victoire de l’islam et la conversion massive des gens."
+      },
+{
+        number: 111,
+        name: "المسد",
+        englishName: "Al-Masad",
+        frName: "Les Fibres",
+        ayahs: 5,
+        revelationType: "Meccan",
+        desc: "Elle condamne Abû Lahab et son épouse pour leur hostilité envers le Prophète."
+      },
+{
+        number: 112,
+        name: "الإخلاص",
+        englishName: "Al-Ikhlas",
+        frName: "Le Monothéisme Pur",
+        ayahs: 4,
+        revelationType: "Meccan",
+        desc: "Elle affirme l’unicité absolue de Dieu."
+      },
+{
+        number: 113,
+        name: "الفلق",
+        englishName: "Al-Falaq",
+        frName: "L’Aube Naissante",
+        ayahs: 5,
+        revelationType: "Meccan",
+        desc: "Elle demande protection contre les maux extérieurs."
+      },
+{
+        number: 114,
+        name: "الناس",
+        englishName: "An-Nas",
+        frName: "Les Hommes",
+        ayahs: 6,
+        revelationType: "Meccan",
+        desc: "Elle appelle à chercher refuge auprès de Dieu contre le mal du tentateur."
+      }
+    ];
+
+    let filteredSourates = [...souratesData];
+
+    function createSourateCard(sourate) {
+      const revelationClass = sourate.revelationType.toLowerCase();
+      const revelationLabel = sourate.revelationType === 'Meccan' ? 'Mecquoise' : 'Médinoise';
+      return `
+        <div class="surah-card" data-number="${sourate.number}">
+          <div class="revelation-type ${revelationClass}">${revelationLabel}</div>
+          <div class="surah-name-ar">${sourate.name}</div>
+          <div class="surah-name-en">${sourate.englishName}</div>
+          <div class="surah-name-fr">${sourate.frName}</div>
+          <div class="surah-desc">${sourate.desc}</div>
+          <div class="surah-meta">${sourate.ayahs} versets</div>
+          <div class="surah-actions">
+            <button onclick="readSourate(${sourate.number})">Lire</button>
+            <button onclick="listenSourate(${sourate.number})">Écouter</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function displaySourates(sourates = souratesData) {
+      const container = document.getElementById('souratesList');
+      if (sourates.length === 0) {
+        container.innerHTML = `<div class="no-results"><h3>Aucune sourate trouvée</h3><p>Essayez avec d'autres termes.</p></div>`;
+        return;
+      }
+      container.innerHTML = sourates.map(createSourateCard).join('');
+      lucide.createIcons(); // refresh icons
+    }
+
+    function searchSourates() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      filteredSourates = query ? souratesData.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.frName.toLowerCase().includes(query) ||
+        s.englishName.toLowerCase().includes(query) ||
+        s.number.toString().includes(query) ||
+        s.desc.toLowerCase().includes(query)
+      ) : [...souratesData];
+      displaySourates(filteredSourates);
+    }
+
+    function readSourate(number) {
+      window.location.href = `lire-sourate.html?surah=${number}`;
+    }
+    function listenSourate(number) {
+      window.location.href = `lecture.html?surah=${number}`;
+    }
+
+    // Theme (identique à index)
+    let currentTheme = localStorage.getItem('theme') || 'dark';
+    const setTheme = (theme) => {
+      const root = document.documentElement;
+      if (theme === 'light') root.setAttribute('data-theme', 'light');
+      else root.removeAttribute('data-theme');
+      root.style.colorScheme = theme;
+      const cs = document.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = theme === 'light' ? 'light dark' : 'dark light';
+      localStorage.setItem('theme', theme);
+      currentTheme = theme;
+      const btnIcon = document.querySelector('#themeBtn i');
+      if (btnIcon) {
+        btnIcon.setAttribute('data-lucide', theme === 'light' ? 'sun' : 'moon');
+        lucide.createIcons();
+      }
+    };
+    window.toggleTheme = () => setTheme(currentTheme === 'light' ? 'dark' : 'light');
+    document.addEventListener('DOMContentLoaded', () => {
+      setTheme(currentTheme);
+      displaySourates();
+      document.getElementById('searchInput').addEventListener('input', searchSourates);
+      lucide.createIcons();
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js').then(reg => {
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      }).catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) { refreshing = true; window.location.reload(); }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+  const hamburger = document.getElementById('hamburgerBtn');
+  const navLinks = document.getElementById('navbarLinks');
+  if (hamburger && navLinks) {
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+      // Changer l'icône (optionnel)
+      const icon = hamburger.querySelector('i');
+      if (icon) {
+        const isOpen = navLinks.classList.contains('open');
+        icon.setAttribute('data-lucide', isOpen ? 'x' : 'menu');
+        lucide.createIcons();
+      }
+    });
+    // Fermer le menu lorsqu'un lien est cliqué
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        const icon = hamburger.querySelector('i');
+        if (icon) {
+          icon.setAttribute('data-lucide', 'menu');
+          lucide.createIcons();
+        }
+      });
+    });
+  }
+});
+  </script>
+</body>
+</html>
